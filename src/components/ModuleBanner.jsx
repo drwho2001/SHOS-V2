@@ -72,7 +72,11 @@ export function ModuleBanner({
       }}>
         {notchBand}
         <h1 style={{ ...TYPE.screenTitle, margin: 0, color: BANNER_TEXT }}>{title}</h1>
-        <div style={{ display: "flex", gap: actionsGap, alignItems: "center" }}>
+        {/* RS2 (28 Nov): with six controls a 360px phone clipped Settings and
+            Quick Exit entirely — the safety control was the one that vanished.
+            Wrapping costs nothing at wider widths (one line, same geometry),
+            and at narrow widths it keeps every action reachable. */}
+        <div style={{ display: "flex", gap: actionsGap, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end", rowGap: 20, maxWidth: "100%" }}>
           {onSearch && (
             <Search
               size={24}

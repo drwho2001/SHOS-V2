@@ -358,6 +358,21 @@ Record cards in this app share one anatomy: **title row → byline → grouped c
 - Desktop layouts may use wider inputs, multi-column glossaries, and larger pickers.
 - Do not assume a fixed phone width in new components.
 - Test long translated strings and small screens.
+- Measure at **360x780 portrait and 740x405 landscape** (RS2, 28 Nov 2026).
+  Neither is a substitute for the other: landscape had zero overflow while
+  portrait exposed two real defects.
+- A root set to `width: "100%"` must also set `boxSizing: "border-box"` when
+  it has horizontal padding. The Medication module's 20px right padding made
+  it 380px wide on a 360px screen, so the whole page scrolled sideways.
+- The shared banner's action row wraps (`flexWrap: "wrap"`, `maxWidth: "100%"`,
+  right-aligned, `rowGap:20`). At 360px its six controls are wider than the
+  space beside the title; without wrapping, Settings and **Quick Exit** were
+  clipped — the safety affordance was the first thing lost. The row gap must
+  be at least 20px because banner icons are 44px hit boxes carrying -10px
+  vertical margins: a smaller gap made the two wrapped lines' tap targets
+  overlap (measured at 360px and 400px). Wrapping changes nothing at wider
+  widths. Horizontal filter-chip rows stay intentionally scrollable
+  (`overflowX: auto`); that is not the same defect.
 
 ## 11.5 Platform differences: Android APK, web, and PWA
 

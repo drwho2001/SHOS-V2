@@ -2439,7 +2439,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   };
 
   return (
-    <div style={{ fontFamily: FONT_FAMILY, background: T.bg, minHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))", width: "100%", minWidth: 0, paddingBottom: "calc(90px + env(safe-area-inset-bottom) + 70px)", paddingRight: 20, transition: reducedMotion ? "none" : "background 200ms ease" }}>
+    <div style={{ fontFamily: FONT_FAMILY, background: T.bg, minHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))", width: "100%", minWidth: 0, boxSizing: "border-box", paddingBottom: "calc(90px + env(safe-area-inset-bottom) + 70px)", paddingRight: 20, transition: reducedMotion ? "none" : "background 200ms ease" }}>
       {/* CHANGED — real ask: "Medications module is the only one
           designed like a phone screen — not full width on laptop."
           Was a fixed 390px regardless of viewport; now genuinely
