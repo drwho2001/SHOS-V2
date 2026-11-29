@@ -1,10 +1,10 @@
 {
-  "date": "2026-10-29",
+  "date": "2026-11-29",
   "items": [
-    "Quick-exit button on all screens for privacy.",
-    "Language support across settings.",
-    "Reduced motion and contrast accessibility.",
-    "Home dashboard with status rings.",
-    "In-app share card with QR codes."
+    "Management requests now use a plan and challenge before any build.",
+    "SHOS uses the verified zero-retention free provider with a paid fallback.",
+    "Beta download links now point at the current APK asset.",
+    "Web update metadata can no longer be hidden by the service-worker cache.",
+    "Private data rules added for screenshots, backups, and device artifacts."
   ]
 }

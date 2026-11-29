@@ -43,13 +43,8 @@ jobs:
         if: github.event_name == 'push'
         run: npm run verify:fast
 
-      - name: Build web app
-        run: npm run build -- --base=/SHOS-V2/
-
-      # ADDED t210 (Zeus): stamp version.json for the web deploy so the in-app
-      # silent update check (App.jsx) has a real per-release buildSha to compare
-      # against. The value was previously hand-written (public/version.json) and
-      # is now generated from the actual release commit on every deploy.
+      # Stamp before the build. Vite copies public/ into dist/ during build, so
+      # a stamp after build leaves dist/version.json stale forever.
       - name: Stamp version.json
         run: |
           VERSION="$(node -p "require('./package.json').version")"
@@ -57,6 +52,9 @@ jobs:
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           printf '{\n  "version": "%s",\n  "channel": "stable",\n  "buildSha": "%s",\n  "releasedAt": "%s"\n}\n' "$VERSION" "$SHA" "$TS" > public/version.json
           cat public/version.json
+
+      - name: Build web app
+        run: npm run build -- --base=/SHOS-V2/
 
       - name: Upload web build
         uses: actions/upload-pages-artifact@v3

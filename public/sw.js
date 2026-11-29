@@ -13,7 +13,7 @@
 // browser actually requests it (during normal online use), so a full
 // working copy of the app builds up naturally with zero maintenance
 // and nothing to keep in sync with the build output.
-const CACHE_NAME = "shos-runtime-v1";
+const CACHE_NAME = "shos-runtime-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -37,6 +37,15 @@ self.addEventListener("fetch", (event) => {
   // etc.) or non-GET requests, so this can't silently break anything
   // outside its own actual job.
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+
+  // Mutable metadata must never be answered from the runtime cache. A cached
+  // version.json hides a new deploy from the in-app update check, and no-store
+  // on the page fetch does not bypass a service worker's caches.match().
+  const path = new URL(request.url).pathname;
+  if (/(^|\/)version\.json$/.test(path) || /(^|\/)changelog\.json$/.test(path)) {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
 
   // Navigations (opening/reloading the app itself): network first, so
   // a real connection always gets the latest build, falling back to

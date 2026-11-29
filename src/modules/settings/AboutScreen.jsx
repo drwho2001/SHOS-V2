@@ -106,7 +106,7 @@ export function AboutScreen({ onClose }) {
            </div>
            <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", borderTop: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border) }}>
              <span style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary }}>{t("about.checkUpdates", "Check for updates")}</span>
-             <a href="https://github.com/drwho2001/SHOS-V2/releases/latest" target="_blank" rel="noreferrer" style={{ fontSize: TYPE.control.fontSize, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600 }}>
+             <a href="https://github.com/drwho2001/SHOS-V2/releases/download/latest/SHOS.apk" target="_blank" rel="noreferrer" style={{ fontSize: TYPE.control.fontSize, color: darkMode ? resolveDarkAccent("medication", ACCENTS.medication, "#5B85F5") : ACCENTS.medication, fontWeight: 600 }}>
                {t("about.latest", "Latest")}
              </a>
            </div>
@@ -119,7 +119,7 @@ export function AboutScreen({ onClose }) {
           </a>
         </div>
         <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, textAlign: "center", marginTop: 16 }}>
-          {t("about.footer", "Local-first — nothing here leaves this device unless you choose to export or share it.")}
+          {t("about.footer", "Local-first — health records stay on this device. Network features are disclosed in Settings.")}
         </div>
       </div>
     </div>

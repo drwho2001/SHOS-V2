@@ -11,7 +11,7 @@ import { useIsDesktopWidth } from "../../calculations/responsive";
 import { useTranslation } from "../../i18n/index.js";
 import { useEscapeToClose } from "../../components/useEscapeToClose";
 
-const APK_URL = "https://github.com/drwho2001/SHOS-V2/releases/latest";
+const APK_URL = "https://github.com/drwho2001/SHOS-V2/releases/download/latest/SHOS.apk";
 const WEB_URL = "https://drwho2001.github.io/SHOS-V2/";
 const BASE = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
 
@@ -52,10 +52,10 @@ export function ShareScreen({ onClose }) {
       </div>
       <div style={isDesktopWidth ? { padding: 16, maxWidth: 480, margin: "0 auto" } : { padding: 16 }}>
         <p style={{ fontSize: TYPE.control.fontSize, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, lineHeight: 1.5, marginBottom: 16 }}>
-          {t("share.intro", "Share SHOS with someone: scan a code or send the link. Everything stays on the device — no accounts, no cloud.")}
+          {t("share.intro", "Share SHOS with someone: scan a code or send the link. Health records stay on the device — no accounts, no cloud.")}
         </p>
         <div style={{ display: "grid", gap: 12 }}>
-          {card(t("share.android", "Android APK"), t("share.androidSub", "Scan, then tap to download the latest debug APK. Updates install in place."), BASE + "share-qr-apk.png", "https://github.com/drwho2001/SHOS-V2/releases/latest", "github.com/drwho2001/SHOS-V2/releases/latest")}
+          {card(t("share.android", "Android APK"), t("share.androidSub", "Scan, then tap to download the current beta APK. Updates install in place."), BASE + "share-qr-apk.png", APK_URL, "github.com/drwho2001/SHOS-V2/releases/download/latest/SHOS.apk")}
           {card(t("share.web", "Web app (PWA)"), t("share.webSub", "Scan to open SHOS in the browser. Install from there — it auto-updates to the latest deploy."), BASE + "share-qr-web.png", "https://drwho2001.github.io/SHOS-V2/", "drwho2001.github.io/SHOS-V2/")}
         </div>
         <button onClick={shareLink} style={{ marginTop: 16, width: "100%", padding: "12px 16px", borderRadius: 999, border: "none", background: ACCENTS.home, color: "#FFFFFF", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
@@ -65,7 +65,7 @@ export function ShareScreen({ onClose }) {
           {t("share.savePdf", "Open share page (Save as PDF)")}
         </button>
         <div style={{ fontSize: 11, color: darkMode ? DARK.textDisabled : NEUTRAL.textDisabled, textAlign: "center", marginTop: 16 }}>
-          {t("share.footer", "Local-first — nothing here leaves the device unless you choose to export or share it.")}
+          {t("share.footer", "Local-first — health records stay on this device. Network features are disclosed in Settings.")}
         </div>
       </div>
     </div>

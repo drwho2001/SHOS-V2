@@ -523,7 +523,7 @@
     "open": "Open",
     "install": "Install / open on this device",
     "installCta": "Get the app",
-    "footer": "Local-first. Nothing leaves this device unless you export or share it.",
+    "footer": "Local-first. Health records stay on this device; network features are disclosed in Settings.",
     "checkUpdates": "Check for updates",
     "latest": "Latest",
     "reportCrash": "Report a crash",
@@ -531,11 +531,11 @@
   },
   "dataNetwork": {
     "title": "Data & network",
-    "intro": "On-device only. Nothing is sent to a server SHOS runs. Two features call a third party directly from your device. Both are listed here and can be turned off.",
+    "intro": "Health records stay on this device. Three disclosed outbound paths are listed here: address lookup, update checks, and an optional problem-report endpoint. The first two are on by default; the report endpoint is blank until you set it.",
     "addressLookup": "Address lookup",
     "addressLookupDesc": "Address autocomplete sends typed addresses or GPS coordinates to OpenStreetMap Nominatim. Off: type addresses by hand, no suggestions.",
     "updateCheck": "Check for app updates",
-    "updateCheckDesc": "On Android only, checks GitHub for a newer build. Reveals your IP to GitHub. Off: check manually from About.",
+    "updateCheckDesc": "On Android and web/PWA, checks public release metadata for a newer build. Reveals your IP to the release host, nothing else. Off: check manually from About.",
     "sendReports": "Send problem reports",
     "sendReportsDesc": "Error log Report a problem always saves on-device. If you set a URL, Send also posts just that text directly. Leave blank for local-only.",
     "endpointPlaceholder": "https://…"
@@ -1052,14 +1052,14 @@
     "copied": "Link copied to clipboard.",
     "copyPrompt": "Copy this link:",
     "title": "Share SHOS",
-    "intro": "Share SHOS with someone: scan a code or send the link. Everything stays on the device — no accounts, no cloud.",
+    "intro": "Share SHOS with someone: scan a code or send the link. Health records stay on the device — no accounts, no cloud.",
     "android": "Android APK",
     "androidSub": "Scan, then tap to download the latest debug APK. Updates install in place.",
     "web": "Web app (PWA)",
     "webSub": "Scan to open SHOS in the browser. Install from there — it auto-updates to the latest deploy.",
     "shareLink": "Share link",
     "savePdf": "Open share page (Save as PDF)",
-    "footer": "Local-first — nothing here leaves the device unless you choose to export or share it."
+    "footer": "Local-first — health records stay on this device. Network features are disclosed in Settings."
   },
   "vaginalHealth": {
     "title": "Vaginal health",

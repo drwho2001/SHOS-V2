@@ -57,8 +57,8 @@
   created and stored <strong>entirely on your own device</strong>, in your
   device's local app storage. It is encrypted at rest (AES-256-GCM) the
   moment it's written. The developer never receives, sees, or has access
-  to any of it, at any point, because it never leaves your device unless
-  you personally choose to export it (see "Your own exports" below).
+  to it. Your records stay on the device; the limited outbound requests the
+  app can make are listed under "Optional features that use the network".
 </p>
 <p>The app does not:</p>
 <ul>
@@ -66,7 +66,8 @@
   <li>collect your name, email address, or any identifying information for itself</li>
   <li>use analytics, advertising, or tracking SDKs of any kind</li>
   <li>sync data to any cloud service</li>
-  <li>share, sell, or transmit your data to any third party</li>
+  <li>use analytics, advertising, or tracking SDKs</li>
+  <li>sell your data or send health records to a server the developer operates</li>
 </ul>
 
 <h2>Your own exports</h2>
@@ -81,10 +82,10 @@
 
 <h2>Optional features that use the network</h2>
 <p>
-  SHOS is designed to work fully offline. Two optional features make
-  outbound network requests, both off by default configurability and
-  both visible/toggleable in <strong>Settings &gt; Security &amp; Privacy
-  &gt; Data &amp; network</strong>:
+  SHOS is designed to work fully offline. Three outbound paths are disclosed
+  in <strong>Settings &gt; Data &amp; network</strong>. Address lookup and update
+  checks are on by default and can be turned off. Problem reports stay local
+  until you set an endpoint:
 </p>
 <ul>
   <li>
@@ -100,15 +101,21 @@
     in the background.
   </li>
   <li>
-    <strong>Update check.</strong> The app periodically checks GitHub's
-    public API to see whether a newer version is available. This is a
-    generic, anonymous request for release metadata — it does not include
-    any of your personal data.
+    <strong>Update check.</strong> The app checks public release metadata on
+    Android and web/PWA to see whether a newer version is available. This
+    request reveals your IP address to the release host and includes no
+    health data. It can be turned off in Settings.
+  </li>
+  <li>
+    <strong>Problem reports.</strong> Settings &gt; Developer tools &gt; Error log
+    always saves your note on the device. If you set an HTTPS endpoint in
+    Settings &gt; Data &amp; network, tapping Send also posts only the text you
+    typed to that endpoint. The endpoint is blank by default.
   </li>
 </ul>
 <p>
-  Both can be turned off from that same Settings screen; the app
-  functions fully without them.
+  Address lookup and update checks can be turned off from that same Settings
+  screen. Problem reports remain local unless you set an endpoint.
 </p>
 
 <h2>Device permissions</h2>
@@ -116,7 +123,7 @@
 <ul>
   <li><strong>Notifications</strong> — for medication, testing, and clinic-visit reminders you configure yourself.</li>
   <li><strong>Location (coarse/fine)</strong> — only if you tap "use current location" when adding a Location; never accessed in the background.</li>
-  <li><strong>Calendar (read/write)</strong> — only if you turn on calendar sync, and only ever writes to a private, local-only calendar the app creates on your device; never reads or touches your existing calendars.</li>
+  <li><strong>Calendar (read/write)</strong> — only if you turn on calendar sync. By default it writes to a private, local-only calendar the app creates. If you explicitly select an existing calendar, the app reads and writes its own marked events there; that calendar provider may sync those events according to its own settings.</li>
   <li><strong>Storage (legacy, capped to older Android versions)</strong> — used to save a backup file you export yourself.</li>
   <li><strong>Biometric</strong> — used only as a local unlock gate for the app's own PIN/App Lock feature (via the Android system biometric prompt). The app never receives or stores your fingerprint/face data itself — that stays entirely within Android's own secure biometric system.</li>
 </ul>

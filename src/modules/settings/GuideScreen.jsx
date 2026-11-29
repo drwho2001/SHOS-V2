@@ -63,7 +63,7 @@ const GUIDE_SECTIONS = [
   {
     heading: "A few things worth knowing",
     bullets: [
-      "Nothing leaves your device on its own — no account, no cloud, no server.",
+      "Health records stay on your device — no account, no cloud, no server. Network features are disclosed in Data & network.",
       "Deleting something usually archives it first — recoverable in Trash (under Insights). A real \"delete permanently\" option exists too, for when you mean it.",
       "Most numbers you see (adherence %, active/inactive, most recent test) are calculated live from what you've logged — not something you type in.",
     ],

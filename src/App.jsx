@@ -738,7 +738,7 @@ function AppLockPrompt({ onDismiss, onDismissForever, onOpenSettings }) {
 // this app's own "quick add" philosophy rather than forcing a long
 // guided setup before letting the person actually use anything.
 const ONBOARDING_SLIDES = [
-  { title: "Welcome to SHOS", body: "Your own sexual health record — contacts, encounters, testing, medication, and clinic visits, all in one private place on this device. Nothing leaves your phone unless you choose to export or share it." },
+  { title: "Welcome to SHOS", body: "Your own sexual health record — contacts, encounters, testing, medication, and clinic visits, all in one private place on this device. Health records stay here; network features are disclosed in Settings > Data & network." },
   // ADDED — real ask, from a competitive-research finding: onboarding
   // was purely informational slides with no path that actually
   // reconfigures anything, unlike comparable apps whose onboarding

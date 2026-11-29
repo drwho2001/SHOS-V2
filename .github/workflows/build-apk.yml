@@ -118,17 +118,17 @@ jobs:
         if: github.event_name == 'push'
         run: npm run verify:fast
 
-      - name: Build the web app
-        run: npm run build
-
-      # ADDED t210 (Zeus): stamp version.json for the release build so the
-      # in-app update identity is generated per-release rather than hand-written.
+      # Stamp before Vite copies public/ into dist/. The old order left the
+      # APK's embedded version.json pointing at an older build.
       - name: Stamp version.json
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           SHA="${GITHUB_SHA::7}"
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           printf '{\n  "version": "%s",\n  "channel": "stable",\n  "buildSha": "%s",\n  "releasedAt": "%s"\n}\n' "$VERSION" "$SHA" "$TS" > public/version.json
+
+      - name: Build the web app
+        run: npm run build
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
@@ -189,6 +189,6 @@ jobs:
             Automated debug build from commit ${{ github.event.inputs.checkout_sha || github.sha }}.
             This is a debug APK for testing/feedback -- not a production release.
 
-            Install: download SHOS-debug.apk below, then on your Android phone allow
+            Install: download SHOS.apk below, then on your Android phone allow
             "install from unknown sources" for your browser/file manager when prompted.
           files: SHOS.apk

@@ -62,7 +62,7 @@ export function DataNetworkScreen({ onClose }) {
       </div>
       <div style={{ padding: 16 }}>
         <div style={{ fontSize: 12, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: 16 }}>
-          {t("dataNetwork.intro", "SHOS is on-device only — nothing is ever sent to a server SHOS runs. Two features do call a third party directly from your device to do their job. Both are listed here exactly, and can be turned off.")}
+          {t("dataNetwork.intro", "Health records stay on this device. Three disclosed outbound paths are listed here: address lookup, update checks, and an optional problem-report endpoint. The first two are on by default; the report endpoint is blank until you set it.")}
         </div>
         {row(
           t("dataNetwork.addressLookup", "Address lookup"),
@@ -74,7 +74,7 @@ export function DataNetworkScreen({ onClose }) {
           t("dataNetwork.updateCheck", "Check for app updates"),
           prefs.updateCheckEnabled,
           toggleUpdateCheck,
-          t("dataNetwork.updateCheckDesc", "On the installed Android app only, checks GitHub's public API on launch for a newer build. Reveals your IP address to GitHub, nothing else. Off: you can still check manually from the About screen.")
+          t("dataNetwork.updateCheckDesc", "On Android and web/PWA, checks public release metadata for a newer build. Reveals your IP address to the release host, nothing else. Off: you can still check manually from About.")
         )}
         <div style={{ background: darkMode ? DARK.surface : NEUTRAL.surface, border: "1px solid " + (darkMode ? DARK.border : NEUTRAL.border), borderRadius: RADIUS.md, padding: 16 }}>
           <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: darkMode ? DARK.textPrimary : NEUTRAL.textPrimary, marginBottom: 4 }}>{t("dataNetwork.sendReports", "Send problem reports")}</div>
