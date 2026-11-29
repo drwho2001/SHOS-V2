@@ -24,6 +24,7 @@ Fresh-install walkthrough (demo data), full code/docs audit, and ranked fixes. N
 - **`BROWSER-FEEDBACK-ROUND2.md`** — owner's second live review; A1–A8 triaged (6 fixed, 2 challenged/open).
 - **`CHALLENGE-TESTING-MEASUREMENTS.md`** — challenge of Testing↔Measurements linkage + measurement-type suggestion bank; A2 "routine meds" challenged with evidence.
 - **`screenshots/`** — 28 captured screens (dark + light, list/detail/form).
+- **Archived handover:** `docs/archive/COMPACTION-HANDOFF-2026-11-18.md` records the 18 Nov state. It is historical; use `PLAN.md` and `docs/HISTORY.md` for current work.
 
 Shipped from this review: the "No barrier method" canonical label + search/filter, the update-banner dismiss fix, and the web biometric gating (see `docs/HISTORY.md`, 17 Nov entries). Owner decisions are in `BACKLOG.md` under "17 Nov 2026".
 

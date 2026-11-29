@@ -1,3 +1,6 @@
+> ARCHIVED — superseded 26 Oct handover. Historical record only; take no action from this file.
+> Current work: PLAN.md + `node scripts/session-bridge.mjs pool list`. Audit home: docs/audits.md.
+
 # Handover — New Single Session (26 Oct 2026)
 
 ## Overview

@@ -1,3 +1,6 @@
+> ARCHIVED — old DELEGATE-role handover. Historical record only; take no action from this file.
+> Current work: PLAN.md + `node scripts/session-bridge.mjs pool list`. Audit home: docs/audits.md.
+
 # Second Session Handover - DELEGATE
 
 ## Session name: DELEGATE
@@ -49,7 +52,7 @@ healthcare lazy loading. Do NOT touch those files.
 - Run lint and tests before committing
 - Commit and push to main
 - Log to session bus with session name DELEGATE
-- Update docs/NEXT-SESSION.md with progress
+- Historical instruction: progress was recorded in the archived handover chain
 
 ## How to claim work
 1. Check session bus: node scripts/session-bridge.mjs list

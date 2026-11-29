@@ -40,7 +40,7 @@ Do not duplicate a fact across these; write it once, in its home, and link to it
 | What needs doing next | `PLAN.md` (canonical queue) + `node scripts/session-bridge.mjs pool list` (live) | `BACKLOG.md` is detailed item descriptions, not the queue |
 | Detailed item descriptions / decisions | `BACKLOG.md` | — |
 | Why a past decision was made | `docs/HISTORY.md` (dated, verbatim, never edited) | — |
-| Audit findings | `docs/audits.md` + `audit-tracker.json` | the five 17-Nov reports live under `docs/reviews/2026-11-17/` (indexed there) |
+| Audit findings | `docs/audits.md` + `audit-tracker.json` | root `AUDITS.md` is historical raw evidence only; the five 17-Nov reports live under `docs/reviews/2026-11-17/` (indexed there) |
 | Cross-session context / decisions | `~/.shos-session-bus/` (`backlog.md`, `lessons.md`, `prompts.md`, `plans.md`) | never copy these into the repo; the repo and the bus are deliberately separate |
 | Feature/design rules | `docs/DESIGN-MANUAL.md` | — |
 

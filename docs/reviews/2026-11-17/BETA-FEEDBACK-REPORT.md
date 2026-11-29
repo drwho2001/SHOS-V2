@@ -202,7 +202,7 @@
 
 **Feedback finding:** Contacts, Medication, Episodes, Calendar, Clinic Card, and Settings/Backup/Export were never reviewed.
 
-**Suggested change:** a second beta pass with the same critique format over the untested surfaces (Part 5.7 script). Settings was walked in session (owner-confirmed) — its critique *notes* were lost to Gemini's context limit, not its coverage (see Part 5.4). Findings must land in `BACKLOG.md`/`AUDITS.md` per repo convention rather than a one-off document.
+**Suggested change:** a second beta pass with the same critique format over the untested surfaces (Part 5.7 script). Settings was walked in session (owner-confirmed) — its critique *notes* were lost to Gemini's context limit, not its coverage (see Part 5.4). Findings must land in `BACKLOG.md`/`docs/audits.md` per repo convention rather than a one-off document.
 
 ---
 
@@ -242,7 +242,7 @@
 # Part 3 — Full Plan
 
 **Ground rules (from repo conventions)**
-- Record every accepted finding in `BACKLOG.md`; progress tracked in `PLAN.md`; coverage in `audit-tracker.json` / `AUDITS.md`. This report is a source document, not a third tracker.
+- Record every accepted finding in `BACKLOG.md`; progress tracked in `PLAN.md`; coverage in `audit-tracker.json` / `docs/audits.md`. This report is a source document, not a third tracker.
 - Every UI change: axe-core clean on the touched screen; i18n keys added to **both** `en.json` and `en-US.json` where strings are translated (onboarding/App Lock strings are hard-coded English by precedent — follow the local pattern of the file you touch).
 - Every schema change: backward-compatible import, `backupMigrations.js` entry, round-trip test in `backupService.test.js`.
 - Every phase ends with the existing suite green: `vitest` + touched Playwright specs.
@@ -255,7 +255,7 @@
 | D2 | Restore demo data: re-seed (a) vs snapshot-on-clear (b) | Owner decision + chosen semantics |
 | D3 | hCG scope: sampleType only, or sampleType + quantitative value + brand (recommend all three, one schema pass) | Scope line |
 | D4 | Cosmetic cut list: drop or keep the Get-started transition (M1.3), prompt sequencing (M2.2), sub-tab overflow (M4.2) | Scope line |
-| V1 | Verify M3 banner overlap at 360×640 + physical device; verify M1 dot crowding at 568px height; verify M5/M6 sheet scroll depth | Screenshots into `AUDITS.md` |
+| V1 | Verify M3 banner overlap at 360×640 + physical device; verify M1 dot crowding at 568px height; verify M5/M6 sheet scroll depth | Screenshots into `docs/audits.md` |
 | V2 | Re-verify every ACT/REVISE item in Part 1 against the live app; strike falsified claims | Amended Part 1 |
 
 **Exit criteria:** D1–D4 decided, V1/V2 done. No Phase 1+ work starts against unverified claims.
@@ -341,7 +341,7 @@ Phase 4 (vaginal health)         ← only after D1, ideally last
 
 **6. The plan has no rollback story.** Web (GitHub Pages) + APK ship from the same repo; an APK in the field cannot be downgraded, and a bad backup migration is unrecoverable data loss in a *medical record* app. Nothing in Phases 3–4 says what happens when a migration misbehaves on a real device. **Correction:** add per-schema-item rollback criteria (old app reads new backup = forward-compat test; new app reads old backup = migration test) and require the vaginal-health removal (if chosen) to keep one release of read-only export before hard deletion — the plan says this once, in passing, but it must be a release gate.
 
-**7. Success measurement is absent.** The plan defines acceptance per item but no answer to "did the beta feedback improve the product?" No re-test of the same screens, no before/after on the specific complaints. **Correction:** after Phase 2, re-run the original beta critique on the same screens (onboarding, contraception, period, pregnancy, encounter banner) and record deltas in `AUDITS.md`; otherwise this whole exercise is unverifiable.
+**7. Success measurement is absent.** The plan defines acceptance per item but no answer to "did the beta feedback improve the product?" No re-test of the same screens, no before/after on the specific complaints. **Correction:** after Phase 2, re-run the original beta critique on the same screens (onboarding, contraception, period, pregnancy, encounter banner) and record deltas in `docs/audits.md`; otherwise this whole exercise is unverifiable.
 
 **8. Scope still isn't cut.** Part 2 flagged cosmetics as the cut candidates; the plan keeps them behind D4 but carries all ten modules forward. With schema work (Phase 3) and a high-risk architecture decision (Phase 4) on the table, the honest plan cuts M1.3 (transition animation) outright, defers M4.2 to BACKLOG 0b, and treats M2.2 as optional. **Correction:** baseline scope = Phase 0 + Phase 1 (minus 1.8) + 2.1–2.3 + Phase 3 + Phase 5; everything else is stretch.
 
@@ -438,7 +438,7 @@ Consequences:
 7. Tier D scripted flows (at least #1, #4, #5, #6)
 8. Guide/Interactive Tour + Home quick-adds rework + Share My Profile overlay (Tier A leftovers)
 
-Each surface gets the same three-part critique format (works / polish / edge cases) **plus** an axe-core pass **plus** a "already built?" verification. Findings land in `BACKLOG.md`/`AUDITS.md`, and `audit-tracker.json` gains a `beta_walkthrough` axis so this coverage survives the next compaction.
+Each surface gets the same three-part critique format (works / polish / edge cases) **plus** an axe-core pass **plus** a "already built?" verification. Findings land in `BACKLOG.md`/`docs/audits.md`, and `audit-tracker.json` gains a `beta_walkthrough` axis so this coverage survives the next compaction.
 
 ---
 

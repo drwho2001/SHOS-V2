@@ -1,6 +1,9 @@
+> ARCHIVED — point-in-time 18 Nov handover. Historical record only; take no action from this file.
+> Current work: PLAN.md + `node scripts/session-bridge.mjs pool list`. Audit home: docs/audits.md.
+
 # COMPACTION HANDOFF — SHOS, 18 Nov 2026
 
-**Read this first after compaction.** Then `BETA-ACTION-PLAN.md` for per-item detail, and `CONSOLIDATED-BACKLOG.md` for what remains.
+Historical handover from 18 Nov 2026. It records the state at that time only; consult `PLAN.md`, `docs/HISTORY.md`, and `docs/reviews/2026-11-17/CONSOLIDATED-BACKLOG.md` for current work and the anti-rebuild inventory.
 
 ## Current state
 - Working tree **clean**; HEAD = `287bb7e` ("Docs: long chip-row consolidation outcome"), pushed to `main`.
@@ -50,11 +53,10 @@
 - **P0 recovery checks (phone):** owner's chosen first device group when the phone is available — fresh-install import, locked-vault cold start, old-backup migration, storage quota.
 - Earlier decisions: A1 bump, A4 shrink+reserve, B1 investigate-first, contacts sort within-Incomplete, Testing↔Measurements link, measurement bank, F3 copy approved, R9 first.
 
-## Remaining work (all device/owner-dependent)
-- **Needs a phone — P0 first:** P0 recovery A1–A4 (fresh-install import, locked-vault cold start, old-backup migration, storage quota); accessibility AX1–4; responsive RS1–3; final on-device check of the `more +N` chip, the new symptom info dots, the standardised Quick Exit button and the PP1 calendar-sync gate.
-- **Nothing is waiting for a code pass.** Every code-fixable item is built.
+## Historical remaining-work list (as of 18 Nov)
+- **Recorded device group:** P0 recovery A1–A4, accessibility AX1–4, responsive RS1–3, and final on-device checks. Current status belongs in `docs/HISTORY.md` and current tasks in `PLAN.md`.
 
-## Challenge pass 18 Nov (part 2) — do NOT rebuild these
+## Historical 18 Nov challenge inventory — do not rebuild these
 - **Whole device-audit tail 0p–0av = findings 51–103 in BACKLOG.md are ALL "Resolved" (14–15 Nov).** The CONSOLIDATED-BACKLOG §7 summary is stale. Verified in code: 0y (checkbox separated handlers), 0r (Settings/MyProfile now full screens), 0aj/0ak (safe-area padding + dedup), 0af–0ai (chip contrast, real insight count, nav padding, unique partners), 0an/0ao (vaccination select-mode delete/archive, SymptomLog EntryDetail), 0aq–0av (FAB padding/dividers/artifact), 0p pronouns (creatable `SuggestField` + `CustomOptionListsRepository`). Design 0ap rejected per design manual #7.
 - **P0 A4 storage quota:** already coded — `storageAdapter.save()` dispatches `shos:storage-save-failed`, App.jsx has a single unmissable top-level banner + durable error-log entry. **P0 A3 migrations:** `backupMigrations.js`, `seedIdMigration.js`, `vaginalHealthMigration.js`, `pregnancyTestOwnershipMigration.js` all present with tests. Both need *device* verification only, not new code.
 - **PP2 (screenshots/biometrics):** already gated on web via `isScreenSecurityAvailable()` / `checkBiometryAvailable()`.
@@ -69,4 +71,4 @@
 - One change, test between each; challenge findings before building; record mistakes.
 
 ## Docs index (`docs/reviews/2026-11-17/`)
-README.md · BETA-ACTION-PLAN.md (per-item detail) · CONSOLIDATED-BACKLOG.md (what remains) · COMPACTION-HANDOFF.md (this file) · AUDIT-2026-11-17.md + screenshots/ · BETA-FEEDBACK-REPORT.md · BETA-TESTER-CRITIQUE.md · FSRH-ARCHITECTURE-BRAINSTORM.md · PLATFORM-PARITY-REVIEW.md · REVIEW-ANSWERS.md · DESIGN-TEMPLATE-REVIEW.md · AXES-BRAINSTORM.md · CLINICAL-RESEARCH-2026-11-17.md · F3-RESEARCH-CHALLENGE.md · F3-MENOPAUSE-COPY-DRAFT.md · DEEPLINKS-AUTOMATION-INTEROP.md · CHALLENGE-OF-INTEROP-PLAN.md · DECISIONS-ROUND3.md · WIDGET-BRAINSTORM.md · BROWSER-FEEDBACK-ROUND2.md · CHALLENGE-TESTING-MEASUREMENTS.md · BROWSER-FEEDBACK-ROUND3.md · B1-ORPHAN-INVESTIGATION.md · PATIENT-TEXT-ARCHITECTURE.md.
+README.md · BETA-ACTION-PLAN.md (per-item detail) · CONSOLIDATED-BACKLOG.md (what remains) · COMPACTION-HANDOFF-2026-11-18.md (archived handover) · AUDIT-2026-11-17.md + screenshots/ · BETA-FEEDBACK-REPORT.md · BETA-TESTER-CRITIQUE.md · FSRH-ARCHITECTURE-BRAINSTORM.md · PLATFORM-PARITY-REVIEW.md · REVIEW-ANSWERS.md · DESIGN-TEMPLATE-REVIEW.md · AXES-BRAINSTORM.md · CLINICAL-RESEARCH-2026-11-17.md · F3-RESEARCH-CHALLENGE.md · F3-MENOPAUSE-COPY-DRAFT.md · DEEPLINKS-AUTOMATION-INTEROP.md · CHALLENGE-OF-INTEROP-PLAN.md · DECISIONS-ROUND3.md · WIDGET-BRAINSTORM.md · BROWSER-FEEDBACK-ROUND2.md · CHALLENGE-TESTING-MEASUREMENTS.md · BROWSER-FEEDBACK-ROUND3.md · B1-ORPHAN-INVESTIGATION.md · PATIENT-TEXT-ARCHITECTURE.md.

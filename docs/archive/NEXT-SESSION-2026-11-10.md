@@ -1,6 +1,9 @@
+> ARCHIVED — superseded 10 Nov handover. Historical record only; take no action from this file.
+> Current work: PLAN.md + `node scripts/session-bridge.mjs pool list`. Audit home: docs/audits.md.
+
 # Handover — 10 Nov 2026
 
-**Supersedes:** `docs/NEXT-SESSION.md` (26 Oct 2026), which is stale: it claims
+**Supersedes:** `docs/archive/NEXT-SESSION-2026-10-26.md` (26 Oct 2026), which is stale: it claims
 "i18n: all 16 modules wired" with 34 keys, and cannot reflect the REPAIR batch or
 the recent verification sessions. Nothing in that older file was deleted; it is a
 point-in-time handover from another session and should not be edited from here.

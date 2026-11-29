@@ -3,7 +3,7 @@
 Deferred requests, captured so they are not lost. Not started unless noted.
 
 > **See also:** `PLAN.md` (batched workflow, priority order, current state).
-> `AUDITS.md` (live findings log). `audit-tracker.json` (screen coverage).
+> `docs/audits.md` (audit index). root `AUDITS.md` (historical raw log). `audit-tracker.json` (screen coverage).
 
 ## 0. Safety: share contact identification with trusted contact (IDEA — not started)
 Requested: ability to share a contact's identification details with a trusted friend
@@ -662,7 +662,7 @@ Out: Redesigning widgets or adding new widget types.
 1. List all widget components in src/
 2. Render each in Playwright (dark + light, populated + empty)
 3. Compare against design manual spec
-4. Log findings in AUDITS.md
+4. Log findings in docs/audits.md
 5. Fix any issues found
 
 Status: idea captured - needs design discussion before implementation.
@@ -1873,7 +1873,7 @@ and fixed; the rest is a recorded finding list.
 ## 49. Visual audit (13 Nov 2026) — full screen-by-screen pass + control-linkage rule
 
 Findings-only pass running live in the app (dark then light). All findings live
-in `AUDITS.md` (repo root): BUG 1 TourOverlay re-render loop, BUG 2 SW update
+in the historical root `AUDITS.md`: BUG 1 TourOverlay re-render loop, BUG 2 SW update
 banner false positive + dismissal flag not read back, dead-space/layout economy
 (encounter card empty group labels, empty contact-detail SectionCards,
 medication FAB overlap), sample-data typo "won't repeast", goldText pair vs

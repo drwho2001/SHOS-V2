@@ -1,3 +1,6 @@
+> ARCHIVED — one-time 28 Sep notice. Historical record only; take no action from this file.
+> Current work: PLAN.md + `node scripts/session-bridge.mjs pool list`. Audit home: docs/audits.md.
+
 # NOTICE — for any session working in this working tree
 
 **Written 28 Sep 2026. Please read before your next commit.**

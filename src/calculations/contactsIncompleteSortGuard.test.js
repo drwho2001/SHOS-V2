@@ -1,4 +1,4 @@
-// Owner clarification (18 Nov 2026), recorded in COMPACTION-HANDOFF:
+// Owner clarification (18 Nov 2026), recorded in docs/archive/COMPACTION-HANDOFF-2026-11-18.md:
 // "no keep newest first i meant on the incomplete - those with mandatory
 // details missing should be listed before those missing details which are
 // not mandatory."

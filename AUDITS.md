@@ -1,9 +1,9 @@
 # SHOS-V2 AUDITS.md — live audit findings log
 
-> THIS IS THE CANONICAL AUDIT LOG (moved from %TEMP% on 13 Nov 2026 so it is
-> obvious and discoverable in the repo). Appended as findings are discovered,
-> so nothing is lost on compaction or a model switch.
-> Findings-only pass: **NOTHING HAS BEEN FIXED.**
+> HISTORICAL AUDIT LOG. The canonical audit home is `docs/audits.md` with
+> `audit-tracker.json`; this file is kept for historical evidence only.
+> Historical status notes below describe the time they were written and should
+> be checked against `docs/HISTORY.md` and current code before any action.
 > Companion files: `BACKLOG.md` (prior fixes + §49 below), hexes inventory in
 > `%TEMP%\opencode\hexes.json`, screenshots in `%TEMP%\opencode-browser-*`.
 

@@ -138,7 +138,7 @@ function startServer() {
   if (UPDATE) {
     const baseline = {};
     for (const [key, count] of Object.entries(counts)) {
-      baseline[key] = { count, reason: "Accepted at baseline 19 Nov 2026 — see docs/reviews/2026-11-17/COMPACTION-HANDOFF.md. Ratchet: fix to shrink, never grow." };
+      baseline[key] = { count, reason: "Accepted at baseline 19 Nov 2026 — see docs/archive/COMPACTION-HANDOFF-2026-11-18.md. Ratchet: fix to shrink, never grow." };
     }
     fs.writeFileSync(BASELINE, JSON.stringify(baseline, null, 2) + "\n");
     console.log(`a11y baseline written with ${Object.keys(baseline).length} rules`);

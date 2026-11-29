@@ -2,6 +2,9 @@
 
 Consolidated audit findings. Each entry: scope, finding, action/pool task.
 
+The raw historical log remains at root `AUDITS.md`. It is evidence from the
+time it was written; use `docs/HISTORY.md` and current code for status.
+
 ## Touch targets
 - Scope: all modules + App.jsx + settings.
 - Finding: interactive icons <20px across 12 modules, App.jsx, settings.
