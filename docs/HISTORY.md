@@ -16,6 +16,101 @@ For current state, rules and conventions, read `CLAUDE.md`.
 
 ---
 
+## 28 Nov 2026 - import v2 from real public fixtures, banner gap, RS2
+
+**WHAT CHANGED.** Import v2 uses real public fixtures and maps only the domains
+they exercise. The Apple Health slice comes from a 15-record public export
+containing StepCount and DistanceWalkingRunning, and writes only measurements.
+The FHIR slice comes from a 776-entry public Synthea bundle; it maps only
+MedicationRequest and Immunization, counts the other resources in the preview,
+and leaves them alone. Both preview before writing, require explicit confirm,
+cap file size and rows, clear stale previews, and block dismissal during reads
+and writes. A FHIR dose strength stays in notes; `options.archived` is the
+single owner of the archived flag for imported historical medications.
+
+**WHY.** Invented sample formats would teach the importer the wrong shape.
+Real fixtures keep the mapping honest and make the safety rails testable.
+
+**ALSO SHIPPED.** `e46fbdd` removed the doubled safe-area inset above module
+banners while a due/refill banner is present; `stickyBannerOverlapGuard.test.js`
+owns that contract. `1b406ae` fixed 360px portrait clipping: Medication's root
+needed `boxSizing:border-box`, and the shared banner action row now wraps with
+`rowGap:20` so Settings and Quick Exit stay reachable. `responsiveNarrowGuard.test.js`
+and `docs/DESIGN-MANUAL.md` §11 record the measurement rules. Verification at
+the time: local `verify:fast` passed with 2,474 tests across 262 files, and all
+four CI workflows were green on `1b406ae`.
+
+## 24-27 Nov 2026 - shared banners, keyboard access, device findings
+
+**WHAT CHANGED.** `9629308` / `6ef8b2e` / `842ad54` introduced shared
+`ModuleBanner` and `TabStickyHeader` components and converted Medication,
+Contacts, Encounters, and Healthcare. Healthcare uses measured-height escape
+hatches because its header has two bands. `55f4356` / `590b08e` / `6acf145`
+added Escape-to-close to all 25 settings dialogs. `567d904` added Hotel as an
+encounter type and a temporary-location string that never enters the place
+registry. `b9add7c` fixed the negative-status gate scope; `f521237` made the
+Healthcare shortcut row wrap at large text; `4ad43b5` made the negative-status
+check fail closed on missing targets; `cc89d83` extended the axe sweep to
+Settings and its sub-screens. `e46fbdd` fixed the reminder-banner gap.
+
+**WHY.** Shared chrome removes drift in sticky offsets and icon order. The
+accessibility and CI fixes came from device and gate findings that source-only
+review could not see.
+
+## 18-20 Nov 2026 - device fixes, data fields, and recovery checks
+
+**WHAT CHANGED.** `7551460` / `c4890b0` fixed Test detail sticky-bar overlap
+with the Healthcare shortcut strip. `da4f155` added Healthcare tab
+customisation and a compact two-row tab layout. `dd201f2` made "most recent"
+derived rather than hand-typed and added "Why tested" plus symptom reporting
+above Result. `5201118` added one-tap anonymous attendees. `2cfc4ae` added
+ethnicity, build, height, and weight to Contacts and My Profile. `e085d58`
+added encounter protection-failure/aftercare facts and a read-only Locations
+directory. `e505d49` fixed Take-all cold-start delivery through a native intent
+handoff and added the DoxyPEP banner Log dose action. `ee0513f` fixed sticky
+banner overlap, symptom creation from a test, and Healthcare module settings.
+`09a2729` added Encounters module settings. `7cb55e8` / `64e5243` / `8f2a29f`
+added the axe ratchet and applied accepted contrast fixes. `9a2863b` added a
+guard for the vault boot failure path and recorded the A1 fresh-install restore
+result. `cd5def1` / `cb972fd` added platform-parity and canonical-import-field
+guards.
+
+**WHY.** These were owner reports and device findings. The recurring pattern
+was correct data maths paired with wrong user-visible wording or a navigation
+surface the source tests could not see.
+
+## 17 Nov 2026 - additional shipped fixes and verification
+
+**WHAT CHANGED.** R3 demo restore shipped through `repositories/demoRestore.js`:
+snapshot-on-clear plus restore by merge-by-id via `replaceAll`, preserving
+referential links and real records. `ConfirmDeleteCard` was changed to derive
+its destructive colour from shared `ACTION` / `ACTION_TEXT_SAFE` tokens so the
+confirm button stays legible in bare themes. Two post-push CI failures were
+fixed: the update banner moved above the module FAB, and the PWA auto-update
+test cleared the new 24-hour dismiss cooldown before simulating a deploy. The
+full gate for the day passed build, lint, encoding, negative-status,
+inherited-instructions, and docs-in-sync; the local smoke suite was skipped for
+memory pressure and verified by CI.
+
+**WHY.** These records were previously only in the always-loaded instruction
+file. They are moved here so the instruction file can stay focused on stable
+rules.
+
+## 15 Nov 2026 - design/feature pass, widget redaction, smoke locator
+
+**WHAT CHANGED.** Settings gained a search field with partial filtering.
+Encounters made PrEP coverage warnings prominent. Contacts gained per-card
+numbering and lost the floating count pill. The refill banner gained a
+"Mark collected" action. Map place summaries began including the house number.
+The next-dose widget redacted tier began showing the timer without medication
+names; the redacted medication-reminder line was corrected to use a stable
+`now` value. The vaccination widget render was wrapped with an unavailable
+fallback. The Contacts FAB gained a stable test id so the smoke flow stopped
+selecting the disabled submit button.
+
+**WHY.** These were owner-facing polish and widget-privacy corrections found
+during the design pass and smoke runs.
+
 ## 17 Nov 2026 - update-banner dismiss fixed + web platform parity
 
 **WHY.** The "A new version is ready" banner reappeared on every web load and after tapping ✕. Root cause: the dismiss button wrote `sessionStorage["shos-sw-update-dismissed"]="1"` while all four guards read `localStorage[...]` as an epoch-ms timestamp — different storage areas AND different value formats, so the flag never satisfied a guard. The owner also asked why a web user is offered "Download APK" when the web build auto-updates.

@@ -450,6 +450,14 @@ one free call, so the instinct to push on is the expensive one.
   running the thing, not by reading the diff.
 - **Verify a write actually landed** — don't trust a tool call's success alone.
   Applies to Notion edits and code changes alike.
+- **Shipped invariants worth inheriting** (full reasoning in `docs/HISTORY.md`):
+  - Import v2 uses real public fixtures and maps only the domains they exercise.
+    FHIR `options.archived` is the one owner of the archived flag.
+  - Demo restore merges by id through `replaceAll`, preserving referential links
+    and real records.
+  - `stickyBannerOverlapGuard.test.js` owns the reminder-banner gap contract.
+  - `responsiveNarrowGuard.test.js` and `docs/DESIGN-MANUAL.md` §11 own the
+    360px/landscape measurement rules.
 - **A predicate must read a field the record shape actually defines, and its
   fixture must be shaped like the real record.** A test that builds
   `{ name: "Hep B" }` and asserts a matcher reads `name` proves the matcher
@@ -663,48 +671,3 @@ be executed.
   answer is `pool list` or the code itself.
 - **"did we already try this?"** — `session-bridge.mjs backlog`, which records
   decisions and dead ends, or `git log`.
-
-## Session 15 Nov 2026 - design/feature pass
-- Settings: added search input (BACKLOG 147, partial filter).
-- Encounters: PrEP coverage warning made prominent (INFERRED - not confirmed).
-- Next-dose widget: fixed 20773d countdown; redacted tier now shows timer.
-- Vaccination widget: render wrapped in try/catch with unavailable fallback.
-- Contacts: per-card numbering, removed floating count pill.
-- Refill banner: added 'Mark collected' button.
-- Maps: summarizePlaceName includes house number.
-- Glassmorphism (94-100): Encounter card language applied.
-- BACKLOG/AUDITS reconciled; no remaining backlogged items.
-
-
-## Session 15 Nov 2026 (cont.) - next-dose widget redacted tier fix
-- NextDoseWidgetProvider: redacted branch now shows timer (ring+countdown), no medication names. renderRing extracted to helper. colour() method restored.
-- medicationReminderSync: redacted line now arg fix (Date.now() via now variable).
-
-
-## Smoke test fix
-- Added data-testid='add-contact-fab' to Contacts FAB; smoke-test flow 1 now targets it directly instead of .first() which resolved to the disabled form submit button.
-
-## Session 17 Nov 2026 - beta audit + "No barrier method" canonical label
-- `calculations/protectionBarrier.js`: added `isProtectionNonAnswer()` and `canonicalProtectionNames()` — the derived "No barrier method" label now REPLACES (folds in) non-answer entries ("None", a user-added "No condom", "no barrier") instead of appearing beside them. Still derived, never stored; the negated-barrier pattern is unchanged so a user-added "No condom" is not read as a real barrier. 27 unit tests in `protectionBarrier.test.js`.
-- `SHOS_Encounters_Prototype.jsx`: encounter card + detail now render `canonicalProtectionNames()` (one label, green for real methods / amber dashed for the derived one); Encounter search now indexes protection names and the derived label; Filters gained a "No barrier method" chip (`dateFilter === "noBarrier"`). `protectionNameById` resolved once via `useLoadedMemo`.
-- Audit reports live in `docs/reviews/2026-11-17/` (index in its README): `AUDIT-2026-11-17.md` (live walkthrough), `BETA-ACTION-PLAN.md` (ranked fixes R1–R13), `BETA-FEEDBACK-REPORT.md`, `BETA-TESTER-CRITIQUE.md`, `FSRH-ARCHITECTURE-BRAINSTORM.md`, `PLATFORM-PARITY-REVIEW.md`, `REVIEW-ANSWERS.md`, `DESIGN-TEMPLATE-REVIEW.md`; screenshots in `docs/reviews/2026-11-17/screenshots/`.
-- Verified: `vitest` protectionBarrier (27 pass), `eslint` on all three files (clean), `vite build` (success).
-
-## Session 17 Nov 2026 (cont.) — update-banner dismiss fix + platform parity
-- `calculations/updateNotice.js` (+ test): single helper for the "new version" banner cooldown — one key (`shos-sw-update-dismissed`), one format (epoch ms in localStorage), one 24h cooldown. `App.jsx`'s four guards and the dismiss button now share it via `isUpdateNoticeDismissed`/`updateDismissValue`/`dismissUpdateNotice`. Previously dismiss wrote `sessionStorage "1"` while guards read `localStorage` as a timestamp, so the flag could never match and the banner always returned (including on web).
-- The banner's "Download APK" link was removed — it only renders on web/PWA, where the build auto-updates and an APK is irrelevant.
-- `PrivacyScreen.jsx`: biometric unlock toggle is now gated on `checkBiometryAvailable()` (always false on web) so a browser user is no longer offered a toggle that only fails on tap; if the flag is set from Android, web shows a read-only note. New i18n key `privacy.biometricsWebNote` in en + en-US.
-- Other session's half-finished i18n edit reconciled: `testing.futureDateSuffix` restored its leading space/lowercase (it had produced "a scheduledTest" on web); JSX fallback in `SHOS_Testing_Prototype.jsx` and `quickAddRouting.test.js` expectation aligned. Two negative-status BACKLOG lines reworded so the gate passes.
-- Verification: full `npm run verify` run 17 Nov — build PASS (62.8s), lint PASS, **unit tests PASS (2165 tests / 202 files, 791s)**, encoding PASS, negative-status PASS, inherited-instructions PASS, docs-in-sync PASS. Smoke suite SKIPPED (only 320 MB free RAM — below the ~700 MB floor; the gate deliberately exits 2 "passed with warnings", which PowerShell reports as non-zero). Smoke is verified by CI on push, not locally on this machine.
-- Reports consolidated into `docs/reviews/2026-11-17/` (index in its README).
-- **R3 demo restore shipped (17 Nov):** `repositories/demoRestore.js` — snapshot-on-clear + restore by merge-by-id via `replaceAll` (never `create()` — regenerated ids break referential links; never overwrite real records). UI in Home banner + Developer tools. **Also fixed a white-on-white confirm button:** `ConfirmDeleteCard` used `T.actionRed` which is absent from bare NEUTRAL/DARK themes; now derives from shared `ACTION`/`ACTION_TEXT_SAFE` tokens (verified live `rgb(197,38,38)` on white). This affects all ~15 delete confirmations.
-- **CI smoke failure fixed after push (17 Nov):** the update banner at `bottom:76px` overlaid every module's "+" FAB (FAB occupies ~90–146px above the bottom), so Playwright's "open Add encounter" click in flow 21 (Timezone) was intercepted and timed out in all 3 zones. Raised the banner to `bottom:150px` in `App.jsx`; it still stacks above notifToast (90px) and the nav but now clears the FAB. Verified: `elementFromPoint` at the FAB centre returns the FAB, and `SMOKE_ONLY=timezone` passes in London/New_York/Sydney (12 assertions). This was beta finding M3 (banner/FAB overlap) left unfixed. Full local smoke suite is memory-starved here; CI verifies it. A second CI smoke failure (flow 17 PWA auto-update) was caused by the same real dismiss fix — the test clicked "Dismiss" then expected a new deploy to show a banner, but now the 24h cooldown correctly suppressed it; fixed by clearing the cooldown in the test before simulating the new SW deploy (`SMOKE_ONLY=pwa-update` passes, 5 assertions). The test had been relying on the old dismiss bug.
-
-## Session 28 Nov 2026 — import v2 from real public fixtures, RS2 narrow layout
-
-- **Import v2 uses real fixtures, never invented samples.** Apple Health slice (`calculations/appleHealthImport.js`, `modules/settings/AppleHealthImportSheet.jsx`) is built against `tdda/applehealthdata/testdata/export6s3sample.xml` — 15 records, only StepCount (`count`) and DistanceWalkingRunning (`km`) — and maps only the measurement domain. FHIR slice (`calculations/fhirImport.js`, `FhirImportSheet.jsx`) is built against the HL7 PHR IG Synthea HIV bundle (776 entries: 17 MedicationRequest, 9 Immunization) and maps only those two domains; the other 750 resources are counted in the preview and left alone. Both parse + preview first, write only on explicit confirm, cap file size and rows, clear a stale preview on a second pick, recheck the preview at confirm time, and refuse dismissal during reads/writes (Escape and Android Back). Full field-by-field safety rules live in `docs/DESIGN-MANUAL.md` §19/§19.1 and `BACKLOG.md`.
-- A FHIR `doseQuantity.value` is not a tablet count: a bare number or a strength such as `500 mg` stays in the record's notes with `unitsPerDose` at 1; a count-like unit is the only one carried over. Imported historical medications are created with `MedicationRepository.create(row, { archived: true })` in one persist, so they never exist as active reminder/refill obligations. `create()`'s new `options.archived` is the single owner of that flag.
-- **Banner gap fix (`e46fbdd`):** while a due/refill banner is up, App.jsx publishes `--shos-banner-top-margin`, `--shos-banner-bottom-margin` and `--shos-banner-pad-top` so `ModuleBanner` drops the bare-screen safe-area treatment instead of stacking two insets. `stickyBannerOverlapGuard.test.js` owns the contract.
-- **RS2 (`1b406ae`):** measured at 360x780 and 740x405 across all five module screens. Medication's root needed `boxSizing:border-box` beside `width:100%` and `paddingRight:20` (it was 380px on a 360px screen); the shared banner's six-action row now wraps with `rowGap:20` so Settings and Quick Exit are reachable on narrow phones without overlapping 44px tap boxes. Contacts' filter-chip row stays intentionally `overflowX:auto`. `responsiveNarrowGuard.test.js` locks both; `docs/DESIGN-MANUAL.md` §11 records the measurement rule.
-- Verification: each commit passed eslint, build, targeted guards, and all four CI workflows (APK, Web Alpha, Smoke, Session Bus Health). Full local `verify:fast` also passed on `1b406ae` (2,474 tests / 262 files). Device visual verification of the banner gap and a real notification tap remain on the pre-release device checklist.
-
