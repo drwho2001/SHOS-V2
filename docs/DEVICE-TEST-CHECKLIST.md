@@ -12,6 +12,20 @@ discovering new ones.
 
 Ordering is by expected value, not by topic. Do the top block first.
 
+> HISTORICAL CHECKLIST — 30 Sep 2026 snapshot. Reconcile every item against
+> `docs/HISTORY.md` and `docs/DEVICE-TESTING.md` before acting. "KNOWN FAIL"
+> entries describe the state at the time they were written.
+>
+> Two entries are superseded by deliberate design:
+> - The widget/disclosure split in item 2 is intentional. `CLAUDE.md` rule 5
+>   keeps disclosure level and widget tier separate; `PrivacyScreen.jsx` states
+>   that home-screen widgets are covered by their own tier.
+> - Clinic Card deep links and the reveal action are wired in `deepLinkRoutes.js`
+>   and handled in `App.jsx`.
+>
+> Signing and version status come from `docs/RELEASE-DECISIONS.md`, not this
+> snapshot. The later 1 Oct status section below records the first device round.
+
 ## Status as of 1 Oct 2026 — first real-device round (session A)
 
 Device: Redmi Note 13, model 23124RA7EO, Android 15 / API 35, MIUI V816,
@@ -461,8 +475,9 @@ by smoke flow 13 in CI.
 ## 7. Play Store readiness (not a device test)
 
 Outstanding and requiring your Play Console account:
-1. **Signing key + App Bundle.** `build-apk.yml` produces a **debug** APK. The
-   `release` build type has no `signingConfig` at all as configured.
+1. **Signing key + App Bundle.** For the public alpha, `release` falls back to
+   the committed debug key until a private keystore is added. `versionCode` is
+   now 2. Current decisions live in `docs/RELEASE-DECISIONS.md` §§1, 3–6.
 2. **Closed testing track.** Required minimum testers before production.
 3. **Data Safety questionnaire.** The draft answers in `PLAY_STORE_LISTING.md`
    are reasoned and honest; they need entering into the structured form, which may

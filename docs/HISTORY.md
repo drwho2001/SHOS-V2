@@ -83,7 +83,10 @@ surface the source tests could not see.
 
 **WHAT CHANGED.** R3 demo restore shipped through `repositories/demoRestore.js`:
 snapshot-on-clear plus restore by merge-by-id via `replaceAll`, preserving
-referential links and real records. `ConfirmDeleteCard` was changed to derive
+referential links and real records. R7 removed the Vaginal Health sub-tab and
+migrated each record once into Symptom Log; the repository remains as a
+read-only backup shim so old backups still import, and the old UI module is
+retained unimported for one release. `ConfirmDeleteCard` was changed to derive
 its destructive colour from shared `ACTION` / `ACTION_TEXT_SAFE` tokens so the
 confirm button stays legible in bare themes. Two post-push CI failures were
 fixed: the update banner moved above the module FAB, and the PWA auto-update

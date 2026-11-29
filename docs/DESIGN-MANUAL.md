@@ -112,11 +112,11 @@ Use these only where an accent is literally used as text on its own tinted backg
 - Check contrast for any new colour. White text on filled buttons needs 4.5:1. Icons and large text need at least 3:1.
 - Dark-mode companions must clear both the dark surface contrast and white-text contrast where they are used as fills.
 
-### 3.7 Known colour exceptions
+### 3.7 Colour findings and current rule
 
-- Home's active-session border previously used `ACCENTS.encounters` in dark mode without `resolveDarkAccent`. This is an open audit item, not a pattern to copy.
-- Menstrual accent text reaches only 3.56:1 on white. It is accepted for icons, large text, and UI components, but not small body text.
-- **Raw accents used as text/labels without dark resolution (B1–B9):** Contacts, Home, Menstrual and MyProfile have no dark companion, so their accents used as text fail in dark mode (3.78:1 for Contacts). DesignScreen's "Customise" link uses raw `ACCENTS.medication` (1.50:1). Encounters kink tags use raw `ACTION.red` as decoration (3.70:1). The "Incomplete" chip hardcodes light-only `#926100`/`#FFF3C4`. Contacts select-mode bar hardcodes `#1B1B1F`. Settings subscreens (About, Stats, Resources, Share, DeveloperTools) use raw accents as text/labels. Do not copy these; resolve with `resolveDarkAccent` and a hand-picked companion.
+The B1–B9 raw-accent findings were applied by 5 Nov 2026; see `docs/DESIGN-AUDIT.md` §8 and §17.1 below. The Home active-session border now uses `resolveDarkAccent("encounters", …)`.
+
+Current rule: module accents used as text or labels must resolve for dark mode, and accent text on its own tint must use a safe-text variant. Historical contrast measurements remain in `docs/DESIGN-AUDIT.md`; they are not current design values.
 
 ## 4. Typography
 
@@ -212,8 +212,8 @@ The app uses inline styles, so spacing is currently expressed directly. The most
 **Shared owners (24 Nov 2026, first staged pass):** the banner is `src/components/ModuleBanner.jsx` and the per-tab bar is `src/components/TabStickyHeader.jsx`; do not rebuild either as a local copy in a module. `ModuleBanner` owns the sticky offset, the `env(safe-area-inset-top)` negative-margin/matching-margin pair, the accent band, and the fixed icon order **Search → Select → module actions → Settings → Quick exit last**. The Search slot is a labelled icon that focuses the module's existing search field (Medication's pattern) — the field itself stays in the list and keeps its placeholder so keyboard and smoke selectors do not change. `TabStickyHeader` owns the `STICKY_SUBHEADING_TOP` offset and compact padding; its controls are supplied by each tab via `children` and are being migrated one module at a time. Medication is the canonical banner reference; **Contacts and Encounters are converted** (Encounters is also the first `TabStickyHeader` user — its Show archived / Sort / Session summaries / Filter bar keeps its original 4px padding via a prop). Detail headers such as Encounter detail are not module banners and keep their own in-flow shape. **Healthcare is converted too**, but it is the measured-height exception: its two-band header is kept inside `ModuleBanner` via `headerRef` (the element whose height feeds `--shos-sticky-header-h`, read by six embedded detail bars), `outerStyle` (no border/radius/overflow, so the height cannot change and the "More" dropdown is not clipped), `notchBand`, `childrenPadding="0"` and `actionsGap={4}`. Do not add a module-wide Search icon there: Healthcare has no module-wide search, only sub-tab-local filters. `moduleBannerGuard.test.js`, `stickyBannerOverlapGuard.test.js` and `quickExitButtonGuard.test.js` lock the contract.
 - Settings is reached from the gear icon on Home.
 - Global Search is available from the header and searches across modules.
-- **Healthcare sub-tabs:** Symptoms, Testing, Clinic Visits, Vaccinations, Measurements, Menstrual & Contraception (gated behind `menstrualTrackingEnabled`), Vaginal Health (also gated). Additional entry points: Episodes (Timeline), Attachments, Clinic Card.
-- **New modules (12 Nov 2026):** VaginalHealth (urgency-tiered conditions, treatment/outcome tracking), Episodes (Timeline — episode grouping for STI tests), PartnerNotification (partner identification from recent encounters). All gated behind existing navigation.
+- **Healthcare sub-tabs:** Symptoms, Testing, Clinic Visits, Vaccinations, Measurements, Menstrual & Contraception (gated behind `menstrualTrackingEnabled`, with Cycle / Contraception / Pregnancy inside it). Additional entry points: Episodes (Timeline), Attachments, Clinic Card.
+- **New modules (12 Nov 2026):** Episodes (Timeline — episode grouping for STI tests) and PartnerNotification (partner identification from recent encounters). VaginalHealth was removed on 18 Nov and its records migrated once into Symptom Log; the repository remains as a read-only backup shim. See `docs/HISTORY.md`, 17 Nov additional shipped fixes.
 
 ### 7.1 Header and title blocks
 
@@ -428,7 +428,7 @@ SHOS ships the same React UI to all platforms, but the surrounding shell and cap
 - Structural labels at redacted tier should also be hidden when their rows are hidden.
 - Disclosure level controls notification text only. It is separate from widget tier.
 - Anonymise mode hides identifying details across notification surfaces.
-- **Vaginal health records** are real clinical history. No seed/demo data (deliberate — invented symptoms on first run would be inappropriate). Urgency tiers are derived from condition, not stored.
+- Historical vaginal-health records are migrated into Symptom Log under the R7 removal decision; there is no live Vaginal Health tab. The source repository is a read-only backup shim for old backups only. See `docs/HISTORY.md`, 17 Nov additional shipped fixes.
 - **Pregnancy entries** support a `sensitive` flag (defaults to true for Miscarriage/Abortion/Ectopic outcomes). Sensitive entries show a "tap to reveal" placeholder. This is user-togglable.
 - **Menstrual tracking** is opt-in (gated behind `menstrualTrackingEnabled` preference), decoupled from gender. Pregnancy tab has additional gating (hidden for Male/Trans-female by default, with "Show pregnancy tracking anyway" link).
 - Screenshots and documentation must use fictional data only.
