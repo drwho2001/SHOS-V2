@@ -26,6 +26,7 @@ const TARGETS = [
   'BACKLOG.md',
   'docs/CHANGE-PROCEDURE.md',
   'docs/RELEASE-DECISIONS.md',
+  'docs/START-HERE.md',
   'docs/audits.md',
   'plans.md',
   'BUILD-PLAN.md',

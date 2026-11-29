@@ -7,7 +7,8 @@ backend, no cloud sync, no accounts. Ships as an Android APK
 
 See [`CLAUDE.md`](./CLAUDE.md) for architecture rules, current known
 issues, and where things live — kept current, unlike this file's old
-version was.
+version was. For AI sessions and contributors, [`docs/START-HERE.md`](./docs/START-HERE.md)
+is the short entry point.
 
 ## Running locally
 

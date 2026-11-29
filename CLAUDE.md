@@ -58,6 +58,9 @@ session log, the repo copy is the archived snapshot. Do not try to "merge" them.
    node scripts\session-bridge.mjs pool list   # approved work available
    ```
 
+For a short guided first pass, see `docs/START-HERE.md`. It points back to
+these authorities and adds no new rules.
+
 ### STANDING RULE — this file must not contain work items
 
 **A negative status claim in an instruction file is a loaded weapon aimed at
