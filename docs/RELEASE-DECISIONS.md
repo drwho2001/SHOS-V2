@@ -98,3 +98,13 @@ Until then, the honest thing to ship is a debug build for evaluation.
   `changelog.json`, keeping web update checks fresh.
 - Public copy says health records stay on the device and lists the disclosed
   outbound network paths in Settings → Data & network.
+
+## 6. Version and signing decision (29 Nov 2026)
+
+- `versionCode` is now `2`; `versionName` remains `0.2.0` to match
+  `package.json` and Settings → About.
+- The beta continues with the committed debug signing configuration. This is a
+  public alpha build for evaluation, not a production release. The fixed debug
+  key preserves in-place updates for installs made from the rolling release.
+- A private release keystore remains a separate decision before any production
+  or wider distribution.

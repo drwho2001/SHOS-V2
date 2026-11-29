@@ -42,6 +42,26 @@ npm run dev
 ## Building the Android APK
 
 Handled by `.github/workflows/build-apk.yml` on every push to `main` —
-publishes a debug APK to a public GitHub Release tagged `latest`. To
-build locally: `npm run build && npx cap sync android && cd android &&
+publishes a debug build for evaluation to a public GitHub Release tagged
+`latest`. To build locally: `npm run build && npx cap sync android && cd android &&
 ./gradlew assembleDebug`.
+
+## Beta testing
+
+SHOS is a public alpha. The repository ships with demo data and sanitized
+evidence only; records you enter stay on your device. The APK is a debug build
+for evaluation, not a production release.
+
+- **Android:** download the current beta APK from
+  [`latest`](https://github.com/drwho2001/SHOS-V2/releases/download/latest/SHOS.apk).
+  Android may ask you to allow installation from unknown sources.
+- **Web/PWA:** open the [hosted app](https://drwho2001.github.io/SHOS-V2/).
+  On iPhone or iPad, use Safari → Share → Add to Home Screen.
+- **Feedback:** use [GitHub issues](https://github.com/drwho2001/SHOS-V2/issues)
+  or the email link in Settings → About.
+
+Do not include personal health data, names, dates, locations, or identifiers in
+issues or email. If you use Settings → Developer tools → Error log → Copy
+report, review and remove identifying details before pasting it. Screenshots,
+backups, and device dumps follow the same private-data rule in
+[`docs/CHANGE-PROCEDURE.md`](./docs/CHANGE-PROCEDURE.md).
