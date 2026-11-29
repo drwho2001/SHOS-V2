@@ -26,6 +26,10 @@ Development).
    what makes you a continuation rather than a restart.
 4. `git log --oneline -20` — what is actually shipped. Docs describe *intended*
    current state; the git history is the measurement.
+5. For management requests — workspace, publishing, release, security,
+   provider, documentation backend, consolidation, audit, or review — follow
+   `docs/CHANGE-PROCEDURE.md` §0a: plan, challenge, replan, rechallenge, owner
+   decision, then build.
 
 ### Documentation state map — one home per kind of truth
 Do not duplicate a fact across these; write it once, in its home, and link to it:
@@ -45,7 +49,7 @@ The dated one-off plans at repo root (`BUILD-PLAN.md`, `IMPLEMENTATION_PLAN.md`,
 **historical records with real git history** — kept, not deleted. `plans.md`
 also exists in `~/.shos-session-bus/` (identical content); that copy is the live
 session log, the repo copy is the archived snapshot. Do not try to "merge" them.
-5. This project routinely runs **two AI sessions in one checkout**. Check the
+6. This project routinely runs **two AI sessions in one checkout**. Check the
    shared state before you start and announce what you take:
    ```powershell
    $env:SHOS_SESSION_NAME = "A"      # or "B" - do this first, claims are attributed

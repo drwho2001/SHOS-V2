@@ -48,22 +48,26 @@
 //
 // A routing decision is always shown before the answer, so a misroute is
 // visible rather than silent. Override with --role when it guesses wrong.
+// `--default` deliberately bypasses role routing and uses the repo default
+// model directly; it is an explicit owner override, not the normal path.
 
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { classifyIntent, ROUTES } from "./terminalRouting.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = process.env.SHOS_REPO_DIR || ROOT;
 const AGENTS_DIR =
   process.env.SHOS_AGENTS_DIR || join(homedir(), ".config", "opencode", "agents");
-const MSG_DIR = join(tmpdir(), "opencode");
-const MSG_FILE = join(MSG_DIR, "terminal-msg.txt");
+// One private directory per invocation. The old fixed filename let two runs
+// overwrite or delete each other's prompt; management work deliberately runs
+// several plan/challenge passes, so that race was a real risk.
 // Fixed on purpose. The user's request travels in the file, never here, so this
 // string is the only prose that can reach a command line.
-const FIXED_PROMPT = "Read the attached file. It contains the user's request - carry it out exactly.";
+const FIXED_PROMPT = "Read the attached file. It contains the user's request. Follow your role instructions and permissions exactly.";
 
 // Resolve the real executable rather than the `opencode` shim. On Windows the
 // npm shim is a .ps1/.cmd, which Node's spawn refuses to run without a shell
@@ -86,40 +90,8 @@ const OC = resolveOc();
 
 // ── roles ───────────────────────────────────────────────────────────────────
 
-// Ordered: first match wins. Kept deliberately narrow - a rule that is too
-// broad makes the terminal a worse router than the owner, and the point is to
-// remove a decision, not to guess well on ambiguous input.
-//
-// A non-match is NOT an error. classify() returns null and the caller falls
-// back to BUILDER, which has full tools and can do anything. The first version
-// of this script rejected unmatched input, which made the terminal refuse a
-// plainly worded question - a gate is worse than no gate.
-const ROUTES = [
-  {
-    role: "tester",
-    label: "TESTER",
-    why: "runs the deterministic gate",
-    pattern: /\b(run|execute|fire)\s+(the\s+)?(gate|tests?|lint|smoke|verify)\b|^\s*(gate|lint|verify|smoke)\s*(run|status)?\s*[?!]?\s*$/i,
-  },
-  {
-    role: "challenger",
-    label: "CHALLENGER",
-    why: "read-only second opinion",
-    pattern: /\b(challeng|critiqu|review|audit|second opinion|trust but|don'?t trust|is\s+\w+\s+(still\s+)?(true|right|correct|safe|accurate)|stale|wrong|vacuous|false claim)\b/i,
-  },
-  {
-    role: "docs",
-    label: "DOCS",
-    why: "scoped to documentation",
-    pattern: /\b(document|docs?|readme|changelog|history|explain|write up|what does .* mean)\b/i,
-  },
-  {
-    role: "builder",
-    label: "BUILDER",
-    why: "implements with full tools",
-    pattern: /\b(implement|fix|add|create|refactor|write|change|update|build|make|wire|patch|do|ship)\b/i,
-  },
-];
+// Routing lives in terminalRouting.js so the tests exercise the real logic.
+// An unmatched request now goes to PLAN, not to a full-tools Builder.
 
 function readRole(role) {
   const path = join(AGENTS_DIR, `${role}.md`);
@@ -155,11 +127,6 @@ function listRoles() {
   return { rows: rows.join("\n"), missing };
 }
 
-function classify(message) {
-  for (const r of ROUTES) if (r.pattern.test(message)) return r;
-  return null;
-}
-
 // The repo's own default model, read from opencode.json rather than assumed.
 // Used by --default, which answers without invoking any agent.
 function readDefaultModel() {
@@ -181,12 +148,29 @@ function readDefaultModel() {
 
 function runCli({ agent = null, model, message, timeoutMs }) {
   return new Promise((resolve, reject) => {
-    mkdirSync(MSG_DIR, { recursive: true });
-    writeFileSync(MSG_FILE, message, "utf8");
+    const msgDir = mkdtempSync(join(tmpdir(), "shos-terminal-"));
+    const msgFile = join(msgDir, "request.txt");
+    const cleanup = () => {
+      try {
+        rmSync(msgDir, { recursive: true, force: true });
+      } catch {
+        /* best effort */
+      }
+    };
+    let settled = false;
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      fn(value);
+    };
+
+    writeFileSync(msgFile, message, { encoding: "utf8", mode: 0o600 });
 
     const args = ["run"];
     if (agent) args.push("--agent", agent);
-    args.push("--model", model, FIXED_PROMPT, "--file", MSG_FILE, "--dir", REPO, "--format", "json");
+    args.push("--model", model, FIXED_PROMPT, "--file", msgFile, "--dir", REPO, "--format", "json");
 
     const child = spawn(OC, args, { stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
@@ -196,24 +180,17 @@ function runCli({ agent = null, model, message, timeoutMs }) {
 
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
-      reject(new Error(`timed out after ${timeoutMs / 1000}s (killed)`));
+      finish(reject, new Error(`timed out after ${timeoutMs / 1000}s (killed)`));
     }, timeoutMs);
 
     child.on("error", (e) => {
-      clearTimeout(timer);
-      reject(new Error(`could not start ${OC}: ${e.message}`));
+      finish(reject, new Error(`could not start ${OC}: ${e.message}`));
     });
     child.on("close", (code) => {
-      clearTimeout(timer);
-      try {
-        rmSync(MSG_FILE, { force: true });
-      } catch {
-        /* best effort */
-      }
       if (code !== 0) {
-        return reject(new Error(`opencode exited ${code}${err ? `: ${err.trim().slice(0, 400)}` : ""}`));
+        return finish(reject, new Error(`opencode exited ${code}${err ? `: ${err.trim().slice(0, 400)}` : ""}`));
       }
-      resolve(out);
+      finish(resolve, out);
     });
   });
 }
@@ -347,19 +324,20 @@ async function main() {
     return;
   }
 
-  // bare message: auto-route, falling back to BUILDER rather than refusing.
+  // bare message: auto-route. Unmatched input goes to PLAN, never to a
+  // full-tools Builder, because management language is common and ambiguous.
   const message = argv.join(" ");
-  const r = classify(message);
-  const role = r?.role || "builder";
+  const r = classifyIntent(message);
+  const role = r.role;
   const info = readRole(role);
   if (!info?.model) {
     console.error(`role ${role} has no model in its agent config`);
     process.exit(2);
   }
   await present({
-    label: r?.label || "BUILDER",
+    label: r.label,
     model: info.model,
-    why: r?.why || "no specific route matched; BUILDER has full tools",
+    why: r.why,
     message,
     timeoutMs,
   });

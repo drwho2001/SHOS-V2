@@ -56,8 +56,8 @@
             }
         }
     ],
-    "model": "opencode-go/deepseek-v4.1-flash",
-    "small_model": "openrouter/google/gemini-2.0-flash-exp:free",
+    "model": "opencode-go/hy4-flash-free",
+    "small_model": "opencode-go/hy4-flash-free",
     "compaction": {
         "auto": true,
         "keep": {

@@ -24,6 +24,7 @@ const ROOT = process.env.SHOS_WORKSPACE || process.cwd();
 const TARGETS = [
   'CLAUDE.md',
   'BACKLOG.md',
+  'docs/CHANGE-PROCEDURE.md',
   'docs/RELEASE-DECISIONS.md',
   'docs/audits.md',
   'plans.md',

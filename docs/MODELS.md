@@ -8,6 +8,28 @@ This is the live source of truth for which models this repo's sessions may use.
 `CLAUDE.md` points here rather than duplicating the list, because a model list
 goes stale and a stale model list is worse than none.
 
+## Current decision (29 Nov 2026)
+
+- **Preferred for SHOS:** `opencode-go/hy4-flash-free`. OpenCode’s Go docs list
+  it as **0 days retention** and its Console model list says its provider follows
+  a zero-retention policy and does not use prompts or code for training. It is
+  free for a limited time, so it is the current choice, not a permanent promise.
+- **Fallback:** paid `opencode-go/hy4`, listed at 0 days retention. Use this if
+  the free offer changes or a longer-running session needs stability.
+- **Blocked for confidential SHOS work:** `opencode-go/hungerg-free`. OpenCode
+  states no training, but publishes no retention period and the model’s operator
+  is unnamed. Do not send repo code, session-bus content, or health data to it
+  until retention terms are published.
+- **Private data rule:** screenshots, backups, device dumps, logs with names,
+  dates, locations or identifiers, and credentials stay out of public artifacts
+  and out of provider prompts.
+
+The older tables below are historical measurements. They are useful as precedent,
+but this section is the current decision.
+
+Source pages checked: `https://opencode.ai/docs/console/go` and
+`https://opencode.ai/docs/console/models` on 29 Nov 2026.
+
 ## Re-measure before you trust this
 
 Every figure below has a command that produced it. Models, credentials,
@@ -159,14 +181,17 @@ providers" that way halve each other's rate limit.
 
 ## Defaults pinned in this repo and on this machine
 
-All three now read the same model, chosen because it is measured-working **and**
-in the zero-retention tier:
+The SHOS project files now pin the current preferred free option:
 
 | File | Model |
 |---|---|
-| `SHOS-V2/opencode.json` | `opencode/space-bunny-free` |
-| `SHOS-V2/.opencode/opencode.json` | `opencode/space-bunny-free` |
-| `~/.config/opencode/opencode.json` | `opencode/space-bunny-free` |
+| `SHOS-V2/opencode.json` | `opencode-go/hy4-flash-free` |
+| `SHOS-V2/.opencode/opencode.json` | `opencode-go/hy4-flash-free` |
+
+The machine-wide `~/.config/opencode/opencode.json` keeps its own default for
+non-SHOS work. Role files in `~/.config/opencode/agents/` also use the SHOS
+preference. `scripts/shos-terminal.mjs` reads role models from those files
+rather than hardcoding them.
 
 Two earlier defaults were wrong in two different directions, and both are worth
 keeping as precedent:

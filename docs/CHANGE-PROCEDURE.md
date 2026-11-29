@@ -29,6 +29,23 @@ here have been found by driving the app, not by reading it.
 
 ---
 
+## 0a. Management work uses plan and challenge
+
+Requests to consider, plan, audit, review, tidy, consolidate, publish, release, configure security, change providers, or reorganise the workspace follow this loop before any build:
+
+1. Inspect read-only and name the evidence.
+2. Write a plan with options, risks, and owner decisions.
+3. Ask a read-only Challenger to review that plan.
+4. Replan from the objections and challenge again.
+5. Present findings and wait for owner approval.
+6. Build only after an explicit switch to a build agent.
+
+`scripts/shos-terminal.mjs --default` is an explicit owner bypass of role routing. It is for direct questions, not the management loop.
+
+Private data rule: screenshots, backups, device dumps, logs containing names, dates, locations, identifiers, or credentials stay in private storage. Public repos, issues, releases, and feedback channels get demo data and sanitized evidence only.
+
+---
+
 ## 1. Never use PowerShell to read or write source files
 
 This is the single highest-value rule in this document.
@@ -83,7 +100,7 @@ For each unit of work:
    Check memory *first* for anything red in a local run.
 6. **Verify the fix cannot pass vacuously.** For any new test, revert the fix
    and confirm the test fails. A test that cannot fail when the bug is
-   reintroduced is worse than no test, because it reads as coverage. This has
+   reintroduced is worse than an absent test, because it reads as coverage. This has
    caught real "coverage" three times here.
 
 ### Why CI is the real gate, not a local full run
