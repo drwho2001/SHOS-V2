@@ -9678,3 +9678,29 @@ every picker.
 fabricated sample records excluded. Real medication logs stop at 23 Oct; the
 app had been unable to save anything since the wipe, so 24-29 Oct was never
 written to disk and is not recoverable.
+
+## 30 Nov 2026 - Contacts banner and refill snooze (OpenCode)
+
+Owner feedback from the beta build: the Contacts title banner was crowded, and
+a 30-minute refill snooze gave no time to actually order anything.
+
+**Contacts.** The owner chose "remove Select only" when asked whether to drop
+Select or move search out of the header. The `select` slot is gone from the
+Contacts `ModuleBanner`; the same Select/Done toggle now sits beside Filter in
+the list row, with the list's own text colours and a 44px target. The banner
+Search shortcut stays because the search field is already a separate control
+on the page and the shortcut focuses it.
+
+**Refill snooze.** The owner's earlier explicit decision (2h / 1 day for
+repeating medications, one 30-minute snooze for PRN) was deliberately left
+intact where it was not in scope: repeating medications still get 2h and
+1 day, with 3 days added as a third choice. The 30-minute cases the owner
+called out now use 72 hours: the native refill action id becomes
+`SNOOZE_REFILL_3D` with title "Snooze 3 days", both `onRefillSnooze()` and
+`handleSnoozeRefill()` default to 4320 minutes, and the PRN banner button
+says "Snooze 3 days". The DoxyPEP **dose** alert keeps its 30-minute snooze:
+the owner said "doxypep refill needed" (Doxycycline refill), and that alert is
+time-critical to the real 72-hour window, so changing it would be a clinical
+change the owner did not ask for. A read-only challenge confirmed the native
+action id is not hardcoded in Android code and that the challenge's own
+suggestion to drop 2h would have overwritten the prior owner decision.

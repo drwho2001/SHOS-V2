@@ -2045,8 +2045,8 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
   // parity." Refill's "Requested" mirrors Medication Dashboard's own
   // existing markRequested() one-tap action — see
   // handleMarkRefillRequested's own comment in refillReminderSync.js.
-  // CHANGED 16 Sep 2026 — real ask: a fuller action set
-  // (Requested/Snooze 2h/Snooze 1 day/Cancel), scoped to repeating
+  // CHANGED 30 Nov 2026 — real ask: the snooze set now includes 3 days
+  // (Requested/Snooze 2h/Snooze 1 day/Snooze 3 days/Cancel), scoped to repeating
   // (daily/custom) medications only — a PRN medication due at the same
   // moment keeps the simpler original set (Requested/one Snooze). Both
   // handlers now take an optional `ids` subset (see
@@ -2062,7 +2062,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
     showNotifToast(result.medications.length ? `${result.medications.join(", ")} — refill cancelled for now` : "Refill cancelled for now");
     checkDueMeds();
   };
-  const onRefillSnooze = async (minutes = 30, ids) => {
+  const onRefillSnooze = async (minutes = 4320, ids) => {
     const result = await handleSnoozeRefill(minutes, ids);
     const m = result.minutes;
     const label = m >= 1440 ? `${Math.round(m / 1440)} day${m >= 2880 ? "s" : ""}` : m >= 60 ? `${Math.round(m / 60)}h` : `${m} min`;
@@ -3141,8 +3141,8 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           {/* ADDED — real ask: Refill parity. "Requested" mirrors
               Medication Dashboard's own existing one-tap markRequested()
               — see handleMarkRefillRequested's own comment.
-              CHANGED 16 Sep 2026 — real ask: a fuller action set
-              (Requested/Snooze 2h/Snooze 1 day/Cancel) for repeating
+              CHANGED 30 Nov 2026 — real ask: a fuller action set
+              (Requested/Snooze 2h/Snooze 1 day/Snooze 3 days/Cancel) for repeating
               (daily/custom) medications, scoped via `ids` so it never
               touches a PRN medication due at the same time — which
               keeps the original, simpler set (Requested/one Snooze)
@@ -3231,13 +3231,14 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
                       <button onClick={() => onRefillRequested(repeatingRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "none", background: "#FFFFFF", color: ACCENTS.medication, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Requested</button>
                       <button onClick={() => onRefillSnooze(120, repeatingRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.6)", background: "transparent", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Snooze 2h</button>
                       <button onClick={() => onRefillSnooze(1440, repeatingRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.6)", background: "transparent", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Snooze 1 day</button>
+                      <button onClick={() => onRefillSnooze(4320, repeatingRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.6)", background: "transparent", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Snooze 3 days</button>
                       <button onClick={() => onRefillCancel(repeatingRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.6)", background: "transparent", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Cancel</button>
                     </div>
                   )}
                   {prnRefillDue.length > 0 && (
                     <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                       <button onClick={() => onRefillRequested(prnRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "none", background: "#FFFFFF", color: ACCENTS.medication, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Requested</button>
-                      <button onClick={() => onRefillSnooze(30, prnRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.6)", background: "transparent", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Snooze 30 min</button>
+                      <button onClick={() => onRefillSnooze(4320, prnRefillDue.map((m) => m.id))} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.6)", background: "transparent", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Snooze 3 days</button>
                     </div>
                   )}
                 </div>

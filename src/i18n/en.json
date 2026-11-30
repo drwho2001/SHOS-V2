@@ -24,6 +24,8 @@
     "backedUpAutomatically": "Backed up automatically — saved to Documents"
   },
   "contacts": {
+    "enterSelectMode": "Enter selection mode",
+    "exitSelectMode": "Exit selection mode",
     "addContact": "Add contact",
     "editContact": "Edit contact",
     "saveChanges": "Save changes",

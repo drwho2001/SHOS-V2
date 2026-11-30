@@ -3595,11 +3595,11 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
           The safe-area inset moved from `top` into the banner's own
           top padding, so only the title/icons — not the colour — sit
           below the notch. */}
-      {/* CHANGED 24 Nov 2026 — BACKLOG 0b: Contacts had six banner controls
-          and no banner Search. The banner now uses the shared ModuleBanner,
-          whose icon order is Search -> Select -> module actions -> Settings
-          -> Quick Exit. My Profile and Import remain module-specific actions
-          inside the `extras` slot; nothing was removed from the screen. */}
+      {/* CHANGED 30 Nov 2026 (owner): Select moved out of the banner to sit
+          beside Filter in the list row, so the banner keeps only genuine
+          icon actions. The shared ModuleBanner's order is still Search ->
+          Select -> module actions -> Settings -> Quick Exit for modules that
+          pass a Select slot; Contacts simply no longer does. */}
       <ModuleBanner
         title={tr("contacts.title", "Contacts")}
         accent={T.contactsBanner}
@@ -3609,11 +3609,6 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
         actionsGap={2}
         onSearch={openContactSearch}
         searchLabel="Search contacts"
-        select={
-          <span role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ fontSize: TYPE.control.fontSize, fontWeight: 600, color: "#FFFFFF", cursor: "pointer"}}>
-            {selectMode ? "Done" : "Select"}
-          </span>
-        }
         extras={
           <>
             {duplicateCandidates.length > 0 && (
@@ -3773,6 +3768,11 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
             just search. */}
         <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} onClick={() => setShowFilters((s) => !s)} style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 8px", borderRadius: radius.full, cursor: "pointer", border: `1px solid ${activeFilterCount > 0 ? T.contactsTeal : T.border}`, color: activeFilterCount > 0 ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0}}>
           Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+        </div>
+        {/* ADDED 30 Nov 2026 (owner): Select moved here from the banner so
+            the title band keeps only icon actions. Same toggle as before. */}
+        <div role="button" tabIndex={0} aria-label={selectMode ? tr("contacts.exitSelectMode", "Exit selection mode") : tr("contacts.enterSelectMode", "Enter selection mode")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ display: "flex", alignItems: "center", padding: "12px 8px", minHeight: 44, borderRadius: radius.full, cursor: "pointer", border: `1px solid ${selectMode ? T.contactsTeal : T.border}`, color: selectMode ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+          {selectMode ? tr("common.done", "Done") : tr("common.select", "Select")}
         </div>
       </div>
 

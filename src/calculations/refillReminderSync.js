@@ -481,13 +481,12 @@ export async function handleCancelRefill(ids = null) {
   return { medications: names };
 }
 
-// CHANGED 16 Sep 2026 — real ask: "Snooze 30 min" replaced with
-// Snooze 2h/Snooze 1 day for repeating medications (a 30-minute
-// refill-reminder snooze rarely gives enough real time to actually
-// place an order) — minutes is now a real parameter instead of a
-// hardcoded 30, kept as the default for any caller that doesn't
-// specify one (e.g. a native notification action).
-export async function handleSnoozeRefill(minutes = 30, ids = null) {
+// CHANGED 30 Nov 2026 — real ask: the 30-minute refill snooze was not
+// enough time to actually order anything. The default for a native
+// notification tap (which has no UI to offer a choice) is now 3 days;
+// the in-app banner still offers 2h, 1 day and 3 days for repeating
+// medications. minutes is a real parameter so both paths stay distinct.
+export async function handleSnoozeRefill(minutes = 4320, ids = null) {
   const needsRefill = (await getRefillDueMedications()).filter((m) => !ids || ids.includes(m.id));
   const names = needsRefill.map((m) => m.name).join(", ");
   // FIXED — real bug: this used to only reschedule the native

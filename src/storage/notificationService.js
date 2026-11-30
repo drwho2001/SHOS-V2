@@ -160,7 +160,7 @@ export const DOXYPEP_ACTIONS = {
 export const REFILL_ACTION_TYPE_ID = "REFILL_REMINDER_ACTIONS";
 export const REFILL_ACTIONS = {
   markRequested: "MARK_REFILL_REQUESTED",
-  snooze: "SNOOZE_REFILL_30",
+  snooze: "SNOOZE_REFILL_3D",
 };
 
 export const TESTING_ACTION_TYPE_ID = "TESTING_REMINDER_ACTIONS";
@@ -193,7 +193,7 @@ const ACTION_TYPE_DEFS = {
   ],
   [REFILL_ACTION_TYPE_ID]: [
     { id: REFILL_ACTIONS.markRequested, title: "Requested" },
-    { id: REFILL_ACTIONS.snooze, title: "Snooze 30 min" },
+    { id: REFILL_ACTIONS.snooze, title: "Snooze 3 days" },
   ],
   [TESTING_ACTION_TYPE_ID]: [{ id: TESTING_ACTIONS.snooze, title: "Snooze 30 min" }],
   [CLINIC_VISIT_ACTION_TYPE_ID]: [{ id: CLINIC_VISIT_ACTIONS.snooze, title: "Snooze 30 min" }],
