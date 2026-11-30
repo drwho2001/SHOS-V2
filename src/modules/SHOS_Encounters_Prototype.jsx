@@ -251,51 +251,69 @@ function SelectField({ label, value, onChange, options, T }) {
   );
 }
 
+const DETAIL_VALUE_KEYS = ["count", "durationMinutes", "notes", "topHands", "topDepth", "bottomFingers", "bottomDepth", "bottomWidth", "depth", "width"];
+
+function hasUserDetail(detail) {
+  return DETAIL_VALUE_KEYS.some((key) => {
+    const value = detail?.[key];
+    if (value === null || value === undefined || value === "") return false;
+    return !(key === "count" && Number(value) === 0);
+  });
+}
+
 function KinkDetailEditor({ detail, kinkName, role = "", contacts, onChange, T, anonymise = false }) {
   const pack = getKinkDetailPack(kinkName);
+  const [open, setOpen] = useState(() => hasUserDetail(detail));
   const change = (key) => (value) => onChange({ [key]: value });
   const showMeasure = pack === "hands" || pack === "penetration";
   const showTop = pack === "hands" && (role === "Top" || role === "Vers" || !role);
   const showBottom = pack === "hands" && (role === "bottom" || role === "Vers" || !role);
   return (
     <div style={{ marginTop: 8, padding: 10, border: `1px solid ${T.border}`, borderRadius: radius.sm, background: T.surfaceVariant }}>
-      <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 700, color: T.textPrimary }}>{kinkName || "Activity details"}</div>
-      <div style={{ fontSize: 11, color: T.textSecondary, margin: "3px 0 6px" }}>
-        Optional details. They stay on this activity and are not sent to widgets.
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <div style={{ fontSize: TYPE.control.fontSize, fontWeight: 700, color: T.textPrimary }}>{kinkName || "Activity details"}</div>
+        <div role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen((value) => !value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((value) => !value); } }} style={{ fontSize: 11, color: T.contactsTeal, cursor: "pointer", textDecoration: "underline", minHeight: 44, display: "flex", alignItems: "center" }}>
+          {open ? "Hide details" : "Add details"}
+        </div>
       </div>
-      <AttendeePicker
-        value={detail.participantIds || []}
-        onChange={change("participantIds")}
-        T={T}
-        contacts={contacts}
-        anonymise={anonymise}
-      />
-      {showTop && (
-        <div style={{ marginTop: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: T.textSecondary, marginBottom: 4 }}>Top (you)</div>
-          <TextField label="Hands" value={detail.topHands} onChange={change("topHands")} T={T} type="text" />
-          <TextField label="Depth" value={detail.topDepth} onChange={change("topDepth")} T={T} type="text" />
-        </div>
+      {!open && <div style={{ fontSize: 11, color: T.textSecondary, marginTop: 3 }}>Optional. Tap to add counts, timing or notes.</div>}
+      {open && (
+        <>
+          <AttendeePicker
+            value={detail.participantIds || []}
+            onChange={change("participantIds")}
+            T={T}
+            contacts={contacts}
+            anonymise={anonymise}
+          />
+          {showTop && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: T.textSecondary, marginBottom: 4 }}>Top (you)</div>
+              <TextField label="Hands" value={detail.topHands} onChange={change("topHands")} T={T} type="text" />
+              <TextField label="Depth" value={detail.topDepth} onChange={change("topDepth")} T={T} type="text" />
+            </div>
+          )}
+          {showBottom && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: T.textSecondary, marginBottom: 4 }}>Bottom (you)</div>
+              <TextField label="Fingers" value={detail.bottomFingers} onChange={change("bottomFingers")} T={T} type="text" />
+              <TextField label="Depth" value={detail.bottomDepth} onChange={change("bottomDepth")} T={T} type="text" />
+              <TextField label="Width" value={detail.bottomWidth} onChange={change("bottomWidth")} T={T} type="text" />
+            </div>
+          )}
+          {pack !== "hands" && showMeasure && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <TextField label="Depth (you)" value={detail.depth} onChange={change("depth")} T={T} type="text" />
+              <TextField label="Width (you)" value={detail.width} onChange={change("width")} T={T} type="text" />
+            </div>
+          )}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <TextField label="Count" value={detail.count} onChange={change("count")} T={T} type="text" />
+            <TextField label="Minutes" value={detail.durationMinutes} onChange={change("durationMinutes")} T={T} type="text" />
+          </div>
+          <TextField label="Notes" value={detail.notes} onChange={change("notes")} T={T} />
+        </>
       )}
-      {showBottom && (
-        <div style={{ marginTop: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: T.textSecondary, marginBottom: 4 }}>Bottom (you)</div>
-          <TextField label="Fingers" value={detail.bottomFingers} onChange={change("bottomFingers")} T={T} type="text" />
-          <TextField label="Depth" value={detail.bottomDepth} onChange={change("bottomDepth")} T={T} type="text" />
-          <TextField label="Width" value={detail.bottomWidth} onChange={change("bottomWidth")} T={T} type="text" />
-        </div>
-      )}
-      {pack !== "hands" && showMeasure && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <TextField label="Depth (you)" value={detail.depth} onChange={change("depth")} T={T} type="text" />
-          <TextField label="Width (you)" value={detail.width} onChange={change("width")} T={T} type="text" />
-        </div>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <TextField label="Count" value={detail.count} onChange={change("count")} T={T} type="text" />
-        <TextField label="Minutes" value={detail.durationMinutes} onChange={change("durationMinutes")} T={T} type="text" />
-      </div>
-      <TextField label="Notes" value={detail.notes} onChange={change("notes")} T={T} />
     </div>
   );
 }
@@ -1544,7 +1562,7 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
       const items = encountersList
         .filter((encounter) => encounter.sessionId === session.id && !encounter.isArchived)
         .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
-      const fistingKinkIds = [...kinkNameById.entries()].filter(([, name]) => name === "Fisting").map(([id]) => id);
+      const fistingKinkIds = [...kinkNameById.entries()].filter(([, name]) => /fist/i.test(name || "")).map(([id]) => id);
       const tally = sessionTally(items, { fistingKinkIds });
       const attendeeIds = new Set([...(session.attendeeIds || []), ...items.flatMap((encounter) => encounter.attendeeIds || [])]);
       // ADDED 28 Oct 2026 (t211) — the live card is the one place a session is
@@ -1895,6 +1913,7 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, t
   const { t: tr } = useTranslation();
   const [encounter, setEncounter] = useLoadedState(() => EncounterRepository.getById(encounterId), [encounterId], null);
   const contacts = useLoadedMemo(loadContacts, [], []);
+  const sessions = useLoadedMemo(loadSessions, [], []);
   // ADDED — BACKLOG 12: episode linking (episodes hold encounterIds via
   // startEncounterId / atRiskEncounterIds).
   const [episodeVersion, setEpisodeVersion] = useState(0);
@@ -2078,6 +2097,9 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, t
               comment for why this data already existed with no UI. */}
           <ReadRow label="Ends" value={encounter.dateEnd ? formatStoredDateTime(encounter.dateEnd) : null} T={T} />
           <ReadRow label="Would meet again" value={encounter.wouldMeetAgain} T={T} />
+          <ReadRow label="Session" value={encounter.sessionId ? (sessions.find((session) => session.id === encounter.sessionId)?.title || "Linked session") : null} T={T} />
+          <ReadRow label="Session (other)" value={encounter.sessionNote} T={T} />
+          <ReadRow label="Fisting acts (legacy)" value={Number(encounter.fistCount) > 0 ? encounter.fistCount : null} T={T} />
           <ReadRow label="Enjoyment rating" value={encounter.enjoymentRating} T={T} />
           <ReadRow label={tr("encounters.protectionFailure", "Contraceptive failure")} value={encounter.protectionFailure} T={T} />
           <ReadRow label={tr("encounters.aftercare", "Aftercare / how it felt")} value={encounter.aftercare} T={T} />
@@ -2237,6 +2259,7 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
   const protectionNameById = useLoadedMemo(async () => new Map((await ProtectionRegistry.getAll()).map((entry) => [entry.id, entry.name])), [], new Map());
   const anonymise = useAnonymiseMode();
   const [showNewSession, setShowNewSession] = useState(false);
+  const [showLinkSession, setShowLinkSession] = useState(false);
   const [newSessionTitle, setNewSessionTitle] = useState("");
   // ADDED 26 Aug 2026 — real ask, decided: can't add an Activity for
   // someone not yet in Contacts, since AttendeePicker only searches
@@ -2283,12 +2306,9 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
   // DEFAULT_ENCOUNTER for the one render before it resolves rather than
   // undefined (nothing here null-guards form before rendering fields).
   const [form, setForm] = useState(() => ({ ...DEFAULT_ENCOUNTER, sessionId: initialSessionId }));
-  // 17 Nov 2026 (owner): "Fisting acts" is only relevant when a fisting kink is
-  // tagged. Resolve the selected kink ids to names and look for "fist". An
-  // existing non-empty count keeps the field visible so a saved value is never
-  // hidden from someone editing an older encounter.
-  const fistingTagged = (form.kinksInvolved || []).some((sel) => /fist/i.test(kinkNameById.get(sel.kinkId) || ""));
-  const showFistCount = fistingTagged || form.fistCount != null;
+  // Fisting counts are recorded on the selected kink's detail pack, which is
+  // attributed to the participants. Legacy `fistCount` remains in the data
+  // model and is shown read-only in the detail view for older encounters.
   // ADDED 8 Nov 2026 — derived, never stored: "No barrier method" when the
   // selected protection entries name no condom/dental dam. PrEP-only records
   // previously showed protection as if it were handled.
@@ -2616,36 +2636,40 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
           )}
           <SelectField label={tr("encounters.encounterType", "Encounter type")} value={form.encounterType} onChange={set("encounterType")} options={ENCOUNTER_TYPE_OPTIONS} T={T} />
           <SelectField label={tr("encounters.wouldMeetAgain", "Would meet again")} value={form.wouldMeetAgain} onChange={set("wouldMeetAgain")} options={WOULD_MEET_AGAIN_OPTIONS} T={T} />
-          <SelectField
-            label={tr("encounters.session", "Session (optional)")}
-            value={form.sessionId}
-            onChange={set("sessionId")}
-            options={sessions.filter((session) => !session.isArchived && (session.status === "active" || session.id === form.sessionId)).map((session) => ({ value: session.id, label: `${session.title || "Untitled session"}${session.status === "active" ? "" : " (closed)"}` }))}
-            T={T}
-          />
-          {!showNewSession ? (
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => setShowNewSession(true)}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowNewSession(true); } }}
-              style={{ padding: "0 0 8px", color: T.encountersPink, fontSize: 12, fontWeight: 700, cursor: "pointer" }}
-            >
-              + Start a new session
+          {showLinkSession && (
+            <div style={{ padding: "0 0 8px" }}>
+              <SelectField
+                label={tr("encounters.session", "Session (optional)")}
+                value={form.sessionId}
+                onChange={set("sessionId")}
+                options={sessions.filter((session) => !session.isArchived && (session.status === "active" || session.id === form.sessionId)).map((session) => ({ value: session.id, label: `${session.title || "Untitled session"}${session.status === "active" ? "" : " (closed)"}` }))}
+                T={T}
+              />
+              <div role="button" tabIndex={0} onClick={() => { set("sessionId")(""); setShowLinkSession(false); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set("sessionId")(""); setShowLinkSession(false); } }} style={{ color: T.textSecondary, fontSize: 11, cursor: "pointer", textDecoration: "underline" }}>
+                Clear linked session
+              </div>
             </div>
-          ) : (
+          )}
+          {!showLinkSession && !showNewSession && !form.sessionId && (
+            <div style={{ display: "flex", gap: 14, padding: "0 0 8px" }}>
+              <div role="button" tabIndex={0} onClick={() => setShowLinkSession(true)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowLinkSession(true); } }} style={{ color: T.encountersPink, fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>
+                + Link existing session
+              </div>
+              <div role="button" tabIndex={0} onClick={() => setShowNewSession(true)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowNewSession(true); } }} style={{ color: T.encountersPink, fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>
+                + Start a new session
+              </div>
+            </div>
+          )}
+          {showNewSession && (
             <div style={{ padding: "0 0 8px" }}>
               <TextField label="New session name" value={newSessionTitle} onChange={setNewSessionTitle} T={T} placeholder="e.g. Saturday night" />
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => { setShowNewSession(false); setNewSessionTitle(""); }}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowNewSession(false); setNewSessionTitle(""); } }}
-                style={{ color: T.textSecondary, fontSize: 11, cursor: "pointer", textDecoration: "underline" }}
-              >
+              <div role="button" tabIndex={0} onClick={() => { setShowNewSession(false); setNewSessionTitle(""); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowNewSession(false); setNewSessionTitle(""); } }} style={{ color: T.textSecondary, fontSize: 11, cursor: "pointer", textDecoration: "underline" }}>
                 Cancel new session
               </div>
             </div>
+          )}
+          {!form.sessionId && (
+            <TextField label={tr("encounters.sessionOther", "Session (other — not listed)")} value={form.sessionNote} onChange={set("sessionNote")} T={T} placeholder="Brief note if this does not match a saved session" />
           )}
           <TextField label={tr("encounters.enjoymentRating", "Enjoyment rating (0–100)")} value={form.enjoymentRating} onChange={set("enjoymentRating")} T={T} type="number" />
           {/* 19 Nov — separate axes from the 0-100 number above: what
@@ -2697,9 +2721,6 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
               is preserved in form state, so tapping a location reveals it again. */}
           {(hasCumLocation(form.whereICame) || hasCumLocation(form.whereHeCame) || form.loadsCount != null) && (
             <TextField label="Loads during this encounter" value={form.loadsCount} onChange={set("loadsCount")} T={T} type="number" />
-          )}
-          {showFistCount && (
-            <TextField label="Fisting acts during this encounter" value={form.fistCount} onChange={set("fistCount")} T={T} type="number" />
           )}
         </SectionCard>
 

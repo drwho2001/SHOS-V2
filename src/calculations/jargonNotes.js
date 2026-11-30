@@ -65,7 +65,7 @@ export const JARGON_NOTES = {
   // This is THIS APP'S OWN vocabulary, not external guidance, so there is
   // nothing to cite and citing something would misrepresent it as clinical.
   "role-axes":
-    "Two separate questions: position (Top / bottom / Vers) and dynamic (Dom / sub / Switch), recorded apart.",
+    "Position (Top/bottom/Vers) and dynamic (Dom/sub/Switch) are separate; all roles are yours: CNC Dom = you were dom, fisting bottom = you received.",
 
   // The testing ring's "(BASHH guidance)" caption on Home. The 90-day interval is
   // a recommendation this app applies on the reader's behalf, so it is the case

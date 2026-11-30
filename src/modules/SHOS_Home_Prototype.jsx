@@ -452,7 +452,7 @@ function HomeScreen({ onQuickAdd, onOpenSettings, onOpenSearch, onNavigateToReco
         return;
       }
       const items = encounters.filter((encounter) => encounter.sessionId === active.id && !encounter.isArchived);
-      const tally = sessionTally(items, { fistingKinkIds: kinks.filter((kink) => kink.name === "Fisting").map((kink) => kink.id) });
+      const tally = sessionTally(items, { fistingKinkIds: kinks.filter((kink) => /fist/i.test(kink.name || "")).map((kink) => kink.id) });
       setActiveSession({ ...active, ...tally });
     };
     refreshActiveSession();

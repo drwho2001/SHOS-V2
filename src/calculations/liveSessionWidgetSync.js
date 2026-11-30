@@ -16,7 +16,7 @@ export async function updateLiveSessionWidget() {
       ? (await EncounterRepository.getAll()).filter((encounter) => encounter.sessionId === active.id && !encounter.isArchived)
       : [];
     const kinks = await KinkRegistry.getAll();
-    const tally = sessionTally(encounters, { fistingKinkIds: kinks.filter((kink) => kink.name === "Fisting").map((kink) => kink.id) });
+    const tally = sessionTally(encounters, { fistingKinkIds: kinks.filter((kink) => /fist/i.test(kink.name || "")).map((kink) => kink.id) });
     const payload = {
       title: active?.title || "",
       activityCount: tally.activityCount,

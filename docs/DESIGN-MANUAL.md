@@ -431,6 +431,8 @@ SHOS ships the same React UI to all platforms, but the surrounding shell and cap
 - Structural labels at redacted tier should also be hidden when their rows are hidden.
 - Disclosure level controls notification text only. It is separate from widget tier.
 - Anonymise mode hides identifying details across notification surfaces.
+- Encounter kink role options describe the user's own perspective; the shared role note carries the explanation.
+- Encounter kink detail panels start collapsed until the user enters a detail value; an unlisted session can be explained in free text.
 - Historical vaginal-health records are migrated into Symptom Log under the R7 removal decision; there is no live Vaginal Health tab. The source repository is a read-only backup shim for old backups only. See `docs/HISTORY.md`, 17 Nov additional shipped fixes.
 - **Pregnancy entries** support a `sensitive` flag (defaults to true for Miscarriage/Abortion/Ectopic outcomes). Sensitive entries show a "tap to reveal" placeholder. This is user-togglable.
 - **Menstrual tracking** is opt-in (gated behind `menstrualTrackingEnabled` preference), decoupled from gender. Pregnancy tab has additional gating (hidden for Male/Trans-female by default, with "Show pregnancy tracking anyway" link).

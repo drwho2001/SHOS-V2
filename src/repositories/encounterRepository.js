@@ -199,6 +199,7 @@ export const DEFAULT_ENCOUNTER = {
   // the encounter is standalone. Loads/fists are facts; distinct people and
   // kinks are derived from the linked encounters.
   sessionId: "",
+  sessionNote: "",
   loadsCount: 0,
   fistCount: 0,
   // Optional per-kink facts. Each entry is attributed to the encounter's

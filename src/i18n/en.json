@@ -164,6 +164,7 @@
     "liveSession": "Live session",
     "noneRecorded": "None recorded.",
     "session": "Session",
+    "sessionOther": "Session (other — not listed)",
     "titlePlaceholder": "e.g. Alex — coffee then back to theirs"
   },
   "testing": {
