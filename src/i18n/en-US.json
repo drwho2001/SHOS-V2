@@ -165,6 +165,9 @@
     "noneRecorded": "None recorded.",
     "session": "Session",
     "sessionOther": "Session (other — not listed)",
+    "sessionMissing": "Linked session (not found)",
+    "changeSession": "Change or remove linked session",
+    "changeSessionShort": "Change",
     "titlePlaceholder": "e.g. Alex — coffee then back to theirs"
   },
   "testing": {
@@ -535,7 +538,7 @@
     "title": "Data & network",
     "intro": "Health records stay on this device. Three disclosed outbound paths are listed here: address lookup, update checks, and an optional problem-report endpoint. The first two are on by default; the report endpoint is blank until you set it.",
     "addressLookup": "Address lookup",
-    "addressLookupDesc": "Address autocomplete sends typed addresses or GPS coordinates to OpenStreetMap Nominatim. Off: type addresses by hand, no suggestions.",
+    "addressLookupDesc": "Address lookup is UK-focused. A typed address or your GPS coordinates go to OpenStreetMap's free Nominatim service; a typed UK postcode may also be checked with free postcodes.io. Only that text or your coordinates are sent — no health data. Off: type addresses by hand, no suggestions.",
     "updateCheck": "Check for app updates",
     "updateCheckDesc": "On Android and web/PWA, checks public release metadata for a newer build. Reveals your IP to the release host, nothing else. Off: check manually from About.",
     "sendReports": "Send problem reports",

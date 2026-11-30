@@ -13,6 +13,12 @@ describe('encounter form owner feedback', () => {
     expect(src).toMatch(/\+ Link existing session/);
   });
 
+  it('lets an injected session be changed or removed', () => {
+    expect(src).toMatch(/form\.sessionId && !showLinkSession && \(/);
+    expect(src).toMatch(/encounters\.changeSessionShort/);
+    expect(src).toMatch(/setShowLinkSession\(true\)/);
+  });
+
   it('stores and displays an other-session note', () => {
     expect(read('src/repositories/encounterRepository.js')).toMatch(/sessionNote: ""/);
     expect(src).toMatch(/onChange=\{set\("sessionNote"\)\}/);

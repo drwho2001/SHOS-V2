@@ -2987,7 +2987,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
       "--shos-top-banner-h": `${topBannerTotal}px`,
       "--shos-banner-top-margin": topBannerTotal > 0 ? "0px" : "calc(-1 * env(safe-area-inset-top))",
       "--shos-banner-bottom-margin": topBannerTotal > 0 ? "0px" : "env(safe-area-inset-top)",
-      "--shos-banner-pad-top": topBannerTotal > 0 ? "16px" : "calc(16px + env(safe-area-inset-top))" }}>
+      "--shos-banner-pad-top": topBannerTotal > 0 ? "8px" : "calc(8px + env(safe-area-inset-top))" }}>
       <input ref={fileInputRef} type="file" accept="application/json" onChange={handleFileChosen} style={{ display: "none" }} />
 
       {/* ADDED 3 Sep 2026 — real ask: "clear notification awareness"

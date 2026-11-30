@@ -121,19 +121,99 @@ export async function getCurrentLocationPlace() {
 // that calls out to Nominatim's forward-search endpoint, one place to
 // gate, and one place to fix if the API ever changes. Same Nominatim
 // result shape (display_name + address.*) both callers already handle.
-// ADDED — real ask: UK-first address search. The app's own data is
-// overwhelmingly UK (postcodes like HU2 8AU everywhere), but bare
-// Nominatim ranks globally — "Sheffield" can surface Sheffield, US or
-// other same-named places first. A UK viewbox (Great Britain + NI
-// bounding box, lon/lat corners) makes Nominatim rank UK results
-// ahead of foreign ones without hard-restricting: a genuinely foreign
-// address still returns, just after UK matches. No `bounded=1`
-// deliberately — same reason.
+//
+// CHANGED 30 Nov 2026 (owner, free improvements only): UK-first lookup.
+// The app's own data is overwhelmingly UK, but bare Nominatim ranks
+// globally — "Sheffield" can surface Sheffield, US first. Every first
+// pass now uses countrycodes=gb + bounded=1 with a GB/NI viewbox, and a
+// typed postcode is passed as Nominatim's structured `postalcode` field
+// (with `street` for a typed house number/street). True postcode+
+// house-number picking needs a licensed address provider, which the
+// owner declined; this is the best free approximation. Two free
+// fallbacks keep the field useful: postcodes.io resolves a typed UK
+// postcode when Nominatim's index has no match, and a final unbounded
+// Nominatim pass still resolves a genuinely foreign address. Both new
+// outbound calls are made only from forwardGeocode(), which is already
+// gated by addressLookupAllowed(); no health field ever goes out.
+const UK_VIEWBOX = "-8.6,58.7,1.8,49.9";
+const UK_POSTCODE_RE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
+
+function splitPostcodeQuery(text) {
+  const match = UK_POSTCODE_RE.exec(text);
+  if (!match) return { street: text, postcode: "" };
+  const postcode = match[0].replace(/\s+/g, " ").toUpperCase();
+  const street = (text.slice(0, match.index) + text.slice(match.index + match[0].length))
+    .replace(/[\s,]+/g, " ").trim();
+  return { street, postcode };
+}
+
+async function nominatimSearch(params) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+// postcodes.io is free and needs no key, but resolves a POSTCODE, not a
+// house-level address. Normalised to Nominatim's shape so the two
+// autocomplete callers (which read display_name + address.city/town/...)
+// work unchanged.
+async function lookupPostcode(postcode) {
+  try {
+    const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(postcode)}`);
+    if (!res.ok) return null;
+    const body = await res.json();
+    const result = body && body.result;
+    if (!result || !result.postcode) return null;
+    const area = result.admin_district || result.admin_county || result.parish || result.country || "";
+    return {
+      display_name: `${result.postcode}${area ? `, ${area}` : ""}, United Kingdom`,
+      address: {
+        postcode: result.postcode,
+        city: area || undefined,
+        country: "United Kingdom",
+      },
+      lat: String(result.latitude ?? ""),
+      lon: String(result.longitude ?? ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function forwardGeocode(query) {
   if (!(await addressLookupAllowed())) return [];
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5&viewbox=-8.6,58.7,1.8,49.9`);
-  if (!res.ok) return [];
-  return res.json();
+  const text = String(query || "").trim();
+  if (!text) return [];
+  const { street, postcode } = splitPostcodeQuery(text);
+
+  const ukParams = new URLSearchParams({
+    format: "json", addressdetails: "1", limit: "5",
+    viewbox: UK_VIEWBOX, bounded: "1", countrycodes: "gb",
+  });
+  if (postcode) {
+    ukParams.set("postalcode", postcode);
+    if (street) ukParams.set("street", street);
+    else ukParams.set("q", postcode);
+  } else {
+    ukParams.set("q", text);
+  }
+  const ukResults = await nominatimSearch(ukParams);
+  if (ukResults.length > 0) return ukResults;
+
+  if (postcode) {
+    const postcodePlace = await lookupPostcode(postcode);
+    if (postcodePlace) return [postcodePlace];
+  }
+
+  // Final graceful fallback so a genuinely foreign address still resolves.
+  return nominatimSearch(new URLSearchParams({
+    q: text, format: "json", addressdetails: "1", limit: "5", viewbox: UK_VIEWBOX,
+  }));
 }
 
 // ADDED — real ask: Encounters' own Location field stores a short

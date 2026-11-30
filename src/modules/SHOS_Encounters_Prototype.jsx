@@ -1626,6 +1626,8 @@ function ActivityLanding({ T, onOpenEncounter, onAdd, encounters, refresh, delet
         title={tr("encounters.title", "Encounter")}
         accent={T.encountersPink}
         bg={T.bg}
+        notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.encountersPink, pointerEvents: "none" }} />}
+        outerStyle={{ overflow: "visible" }}
         onSearch={openEncounterSearch}
         searchLabel="Search encounters"
         select={
@@ -2587,11 +2589,16 @@ function EncounterEditSheet({ T, encounterId, initialSessionId = "", onClose, on
         </div>
       </div>
 
-      {form.sessionId && sessions.find((s) => s.id === form.sessionId) && (
+      {form.sessionId && !showLinkSession && (
         <div style={{ margin: "10px 16px 0", padding: "10px 14px", borderRadius: radius.md, background: `${T.encountersPink}18`, border: `2px solid ${T.encountersPink}`, fontSize: TYPE.control.fontSize, color: T.textPrimary, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6, color: T.encountersPink }}>{tr("encounters.session", "Session")}</span>
-          {sessions.find((s) => s.id === form.sessionId)?.title || "Untitled session"}
-          {sessions.find((s) => s.id === form.sessionId)?.status === "active" ? " (active)" : " (closed)"}
+          <span style={{ flex: 1, minWidth: 0 }}>
+            {sessions.find((s) => s.id === form.sessionId)?.title || tr("encounters.sessionMissing", "Linked session (not found)")}
+            {sessions.find((s) => s.id === form.sessionId)?.status === "active" ? " (active)" : sessions.find((s) => s.id === form.sessionId)?.status === "closed" ? " (closed)" : ""}
+          </span>
+          <span role="button" tabIndex={0} aria-label={tr("encounters.changeSession", "Change or remove linked session")} onClick={() => setShowLinkSession(true)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowLinkSession(true); } }} style={{ flexShrink: 0, fontSize: 11, color: T.encountersPink, cursor: "pointer", textDecoration: "underline", minHeight: 30, display: "flex", alignItems: "center" }}>
+            {tr("encounters.changeSessionShort", "Change")}
+          </span>
         </div>
       )}
 {draftRestored && (

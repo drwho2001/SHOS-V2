@@ -125,4 +125,23 @@ describe("BACKLOG 0b shared module banner", () => {
     expect(TABS).not.toMatch(/\+ 58px/);
     expect(TABS).toMatch(/padding = "10px 16px 4px"/);
   });
+
+  it("every module banner paints its accent under the notch", () => {
+    // 30 Nov device finding: only Healthcare had the band above its banner,
+    // so the other three modules left a dark strip above their title colour.
+    for (const [label, src] of [
+      ["Medication", MED], ["Contacts", CONTACTS],
+      ["Encounters", ENCOUNTERS], ["Healthcare", HEALTHCARE],
+    ]) {
+      expect(src, `${label}: notch band`).toMatch(/data-notch-band="1"/);
+      // The band is absolutely positioned above the banner box; without an
+      // overflow-visible outer wrapper it is clipped and invisible.
+      expect(src, `${label}: band must not be clipped`).toMatch(/overflow: "visible"/);
+    }
+    // Tightening ordinary icon padding for Contacts must not shrink the
+    // safety control: Quick Exit stays a 44px target on every screen.
+    const quickExit = read("src/components/QuickExitButton.jsx");
+    expect(quickExit).toMatch(/size=\{24\}/);
+    expect(quickExit).toMatch(/padding: 10, margin: "-10px 0"/);
+  });
 });

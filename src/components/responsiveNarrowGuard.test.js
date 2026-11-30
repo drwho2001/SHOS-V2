@@ -19,7 +19,11 @@ describe("narrow-viewport layout", () => {
     expect(root, "Medication root not found").toBeTruthy();
     expect(root).toMatch(/width: "100%"/);
     expect(root).toMatch(/boxSizing: "border-box"/);
-    expect(root).toMatch(/paddingRight: 20/);
+    // 30 Nov: the right-only padding was pulling the banner and every
+    // summary card short of the screen edge. boxSizing stays so the
+    // full-width root cannot reintroduce the sideways scroll this guard
+    // was written for.
+    expect(root).not.toMatch(/paddingRight: 20/);
   });
 
   it("banner actions wrap instead of clipping Settings or Quick Exit", () => {

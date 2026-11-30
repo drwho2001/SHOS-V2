@@ -44,7 +44,7 @@ describe("sticky module banners give back the safe-area margin", () => {
     // title does not sit a second inset below it.
     expect(src).toMatch(/marginTop: "var\(--shos-banner-top-margin, calc\(-1 \* env\(safe-area-inset-top\)\)\)"/);
     expect(src).toMatch(/marginBottom: "var\(--shos-banner-bottom-margin, env\(safe-area-inset-top\)\)"/);
-    expect(src).toMatch(/padding: "var\(--shos-banner-pad-top, calc\(16px \+ env\(safe-area-inset-top\)\)\) 16px 14px"/);
+    expect(src).toMatch(/padding: "var\(--shos-banner-pad-top, calc\(8px \+ env\(safe-area-inset-top\)\)\) 16px 14px"/);
   });
 
   it("the app root drops the banner inset only while a banner is present", () => {
@@ -52,7 +52,7 @@ describe("sticky module banners give back the safe-area margin", () => {
     expect(src).toMatch(/"--shos-top-banner-h": `\$\{topBannerTotal\}px`/);
     expect(src).toMatch(/"--shos-banner-top-margin": topBannerTotal > 0 \? "0px" : "calc\(-1 \* env\(safe-area-inset-top\)\)"/);
     expect(src).toMatch(/"--shos-banner-bottom-margin": topBannerTotal > 0 \? "0px" : "env\(safe-area-inset-top\)"/);
-    expect(src).toMatch(/"--shos-banner-pad-top": topBannerTotal > 0 \? "16px" : "calc\(16px \+ env\(safe-area-inset-top\)\)"/);
+    expect(src).toMatch(/"--shos-banner-pad-top": topBannerTotal > 0 \? "8px" : "calc\(8px \+ env\(safe-area-inset-top\)\)"/);
   });
 
   for (const [file, expected] of DIRECT_BANNERS) {

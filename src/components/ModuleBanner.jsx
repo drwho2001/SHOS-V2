@@ -65,7 +65,7 @@ export function ModuleBanner({
         background: accent,
         borderBottom: "1px solid rgba(0,0,0,0.08)",
         borderRadius: "0 0 16px 16px",
-        padding: "var(--shos-banner-pad-top, calc(16px + env(safe-area-inset-top))) 16px 14px",
+        padding: "var(--shos-banner-pad-top, calc(8px + env(safe-area-inset-top))) 16px 14px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -81,7 +81,7 @@ export function ModuleBanner({
             <Search
               size={24}
               color={BANNER_TEXT}
-              style={{ cursor: "pointer", padding: 10, boxSizing: "content-box", marginTop: -10, marginRight: -10, marginBottom: -10, marginLeft: -10 }}
+              style={{ cursor: "pointer", padding: 8, boxSizing: "content-box", marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8 }}
               onClick={onSearch}
               role="button"
               tabIndex={0}

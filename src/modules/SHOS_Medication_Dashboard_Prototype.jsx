@@ -2439,7 +2439,7 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
   };
 
   return (
-    <div style={{ fontFamily: FONT_FAMILY, background: T.bg, minHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))", width: "100%", minWidth: 0, boxSizing: "border-box", paddingBottom: "calc(90px + env(safe-area-inset-bottom) + 70px)", paddingRight: 20, transition: reducedMotion ? "none" : "background 200ms ease" }}>
+    <div style={{ fontFamily: FONT_FAMILY, background: T.bg, minHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))", width: "100%", minWidth: 0, boxSizing: "border-box", paddingBottom: "calc(90px + env(safe-area-inset-bottom) + 70px)", transition: reducedMotion ? "none" : "background 200ms ease" }}>
       {/* CHANGED — real ask: "Medications module is the only one
           designed like a phone screen — not full width on laptop."
           Was a fixed 390px regardless of viewport; now genuinely
@@ -2477,6 +2477,8 @@ export default function MedicationDashboard({ openAddOnMount = false, onConsumed
           title={tr("medication.title", "Medication")}
           accent={T.medsBlue}
           bg={T.bg}
+          notchBand={<div aria-hidden="true" data-notch-band="1" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: "env(safe-area-inset-top)", background: T.medsBlue, pointerEvents: "none" }} />}
+          outerStyle={{ overflow: "visible" }}
           onSearch={openMedSearch}
           searchLabel="Search medications"
           select={
