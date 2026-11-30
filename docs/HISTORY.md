@@ -9704,3 +9704,28 @@ time-critical to the real 72-hour window, so changing it would be a clinical
 change the owner did not ask for. A read-only challenge confirmed the native
 action id is not hardcoded in Android code and that the challenge's own
 suggestion to drop 2h would have overwritten the prior owner decision.
+
+## 30 Nov 2026 - reminder loop and banner offset (OpenCode)
+
+Owner finding on device: a medication reminder buzzed through to a paired watch
+roughly every ten seconds while the app sat open. Root cause: a delivered OS
+notification fires `addNotificationReceivedListener`, which calls
+`checkDueMeds()`, which re-ran every sync; a sync that still saw the same due
+state scheduled the same fixed-id notification three seconds out again. The
+website already had an origin marker for its own synthetic deliveries; the
+native path had no equivalent chokepoint. Added `dueNotificationOnce.js`: each
+due instance (fingerprinted the same way as "Don't remind") is announced once
+per app process, and clearing the due state re-arms it. Both the daily-med and
+refill +3s paths use it; a real delivery is still recorded in history.
+
+The same pass found a pre-existing layout defect: with two reminder banners
+active the module banner sat ~360px below them and covered the Contacts search
+row (A/B confirmed on the previous APK too). The offset was a sum of six
+independently observed card heights, which could leave a stale contribution
+after a card unmounted. Replaced with ONE ResizeObserver on the wrapper that
+holds all cards, measuring its border box. Sticky `top` and `<main>` padding now
+read the same value.
+
+Also fixed: a snoozed refill was removed from the due read, so the next sync
+cancelled the very alarm the snooze had just scheduled under the same id. The
+sync now leaves that alarm alone while an active refill snooze exists.

@@ -867,14 +867,11 @@ function OnboardingScreen({ onFinish }) {
   );
 }
 
-// ADDED — real ask: Refill/Testing/Clinic-visit due-state banners need
-// the exact same "measure my own rendered height via ResizeObserver,
-// via a callback ref rather than useRef+useEffect" logic the existing
-// due-meds banner already proved correct (see dueBannerCallbackRef's
-// own comment inside App() for the real React timing bug that ruled
-// out the useRef+useEffect version). Extracted as a small hook rather
-// than copy-pasted three more times — the existing, already-verified
-// due-meds banner is left exactly as-is below, not touched by this.
+// Measures the reminder stack's rendered height via ResizeObserver on a
+// callback ref (a plain useRef + useEffect is unreliable for a conditionally
+// rendered node in this React version). One observer on the single wrapper
+// that holds all cards — not one per card — so a card unmounting cannot leave
+// a stale height behind and push the module banner down over its own search row.
 function useMeasuredBannerHeight() {
   const [height, setHeight] = useState(0);
   const observerRef = useRef(null);
@@ -884,7 +881,14 @@ function useMeasuredBannerHeight() {
       observerRef.current = null;
     }
     if (node) {
-      const observer = new ResizeObserver((entries) => setHeight(entries[0].contentRect.height));
+      // Measure the whole stack box, not each card's content box. Six
+      // independently observed card heights can leave a stale value behind
+      // when a conditionally-rendered banner goes away; one observer on the
+      // wrapper that actually holds the cards cannot disagree with the layout.
+      const observer = new ResizeObserver((entries) => {
+        const box = entries[0].borderBoxSize?.[0];
+        setHeight(box ? box.blockSize : entries[0].target.getBoundingClientRect().height);
+      });
       observer.observe(node);
       observerRef.current = observer;
     } else {
@@ -1426,17 +1430,12 @@ export default function App() {
   // ADDED 29 Sep 2026 (t013) - refills already marked as requested but not
   // yet collected. Passive by design: it is shown, never nagged about.
   const [refillAwaiting, setRefillAwaiting] = useState([]);
-  const [refillBannerHeight, refillBannerCallbackRef] = useMeasuredBannerHeight();
-const [refillAwaitingBannerHeight, refillAwaitingBannerCallbackRef] = useMeasuredBannerHeight();
   const [testingDue, setTestingDue] = useState(null);
-  const [testingBannerHeight, testingBannerCallbackRef] = useMeasuredBannerHeight();
   const [clinicVisitDue, setClinicVisitDue] = useState(null);
-  const [clinicVisitBannerHeight, clinicVisitBannerCallbackRef] = useMeasuredBannerHeight();
   // ADDED 16 Sep 2026 — real gap found auditing notifications end to
   // end: Vaccinations had no due-state awareness at all, unlike every
   // other real reminder type. Same shape as testingDue above.
   const [vaccinationDue, setVaccinationDue] = useState(null);
-  const [vaccinationBannerHeight, vaccinationBannerCallbackRef] = useMeasuredBannerHeight();
   // ADDED 3 Sep 2026 — real bug found live-testing this feature: the
   // banner is `position: fixed` at the very top, which meant it simply
   // OVERLAID whatever was already there — including Home's own header
@@ -1447,33 +1446,11 @@ const [refillAwaitingBannerHeight, refillAwaitingBannerCallbackRef] = useMeasure
   // several) and applied as extra top padding on the main content
   // wrapper below, so content shifts DOWN out from under the banner
   // instead of being covered by it.
-  const [dueBannerHeight, setDueBannerHeight] = useState(0);
-  // CALLBACK ref, not useRef+useEffect — real bug hit building this:
-  // a plain ref read inside useEffect(..., [dueMeds.length]) reported
-  // the ref as still null even on the very effect run where
-  // dueMeds.length had already become 1 (confirmed by direct console
-  // logging while debugging live) — some real interaction between this
-  // conditionally-rendered element, React 18/StrictMode's effect
-  // scheduling, and reading a ref from inside a separate passive
-  // effect rather than a callback ref. A callback ref sidesteps the
-  // question entirely: React calls it synchronously, as part of the
-  // same commit, the moment the node is actually attached (and again
-  // with `null` the moment it's removed) — the textbook-correct way to
-  // measure a conditionally-rendered element, not just a workaround.
-  const dueBannerObserverRef = useRef(null);
-  const dueBannerCallbackRef = useCallback((node) => {
-    if (dueBannerObserverRef.current) {
-      dueBannerObserverRef.current.disconnect();
-      dueBannerObserverRef.current = null;
-    }
-    if (node) {
-      const observer = new ResizeObserver((entries) => setDueBannerHeight(entries[0].contentRect.height));
-      observer.observe(node);
-      dueBannerObserverRef.current = observer;
-    } else {
-      setDueBannerHeight(0);
-    }
-  }, []);
+  // CHANGED 30 Nov 2026 — one observer on the wrapper that actually holds
+  // every reminder card replaces six independently observed card heights.
+  // The old sum could keep a stale contribution when a card unmounted (the
+  // banner then sat far below the stack and covered the search row on device).
+  const [topBannerTotal, reminderStackCallbackRef] = useMeasuredBannerHeight();
   // ADDED 3 Sep 2026 — real ask: "any missing or unconsidered
   // notification... UI" — a real gap: nothing told a web/PWA user
   // their cached service worker was stale after a new deploy, so
@@ -2965,7 +2942,6 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
   // the title. Publish the whole banner treatment as root variables so
   // ModuleBanner can drop the inset when a banner is present and keep
   // it when the screen is bare.
-  const topBannerTotal = dueBannerHeight + refillBannerHeight + refillAwaitingBannerHeight + testingBannerHeight + clinicVisitBannerHeight + vaccinationBannerHeight;
   return (
     // CHANGED — real device finding: the due-reminder stack above is
     // `position: fixed`, so every module's own `position: sticky, top: 0`
@@ -3031,8 +3007,8 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           real modals/sheets (200+, same "the user's active work takes
           priority, the banner reappears once they close it" precedent
           already established there). Does NOT participate in the
-          due-banner group's own height-offset system (dueBannerHeight
-          etc.) — this is a rare, not-recurring event, not worth the
+          due-banner group's own height-offset system (topBannerTotal) —
+          this is a rare, not-recurring event, not worth the
           real risk of touching that already-delicate shared
           measurement code for something that should essentially never
           fire in normal use. */}
@@ -3086,9 +3062,9 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         // (not "alert" — this persists across a session, not a one-shot
         // announcement) matches this project's own established pattern.
         <div role="region" aria-label="Due reminders" style={{ position: "fixed", top: 0, left: 0, right: 0, paddingTop: "env(safe-area-inset-top)", zIndex: 100, fontFamily: FONT_FAMILY }}>
-        <div style={{ margin: "0 10px", borderRadius: RADIUS.md, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,.2)" }}>
+        <div ref={reminderStackCallbackRef} style={{ margin: "0 10px", borderRadius: RADIUS.md, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,.2)" }}>
           {isBannerVisible(suppressState(REMINDER_KIND.MEDS, dueMeds.length, medsSignature)) && (
-            <div ref={dueBannerCallbackRef} style={{ background: ACCENTS.medication }}>
+            <div style={{ background: ACCENTS.medication }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px" }}>
                 <Pill size={20} color="#FFFFFF" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -3159,7 +3135,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
                 constant the medication lockout fell into before the NHS figures
                 were found. */}
             {refillAwaitingVisible && (
-              <div ref={refillAwaitingBannerCallbackRef} style={{ background: ACCENTS.medication, borderTop: "1px solid rgba(255,255,255,.25)" }}>
+              <div style={{ background: ACCENTS.medication, borderTop: "1px solid rgba(255,255,255,.25)" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 16px" }}>
                 <Clock size={18} color="rgba(255,255,255,.9)" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -3214,7 +3190,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
             const repeatingRefillDue = refillDue.filter((m) => m.usagePattern !== "prn");
             const prnRefillDue = refillDue.filter((m) => m.usagePattern === "prn");
             return (
-            <div ref={refillBannerCallbackRef} style={{ background: ACCENTS.medication, borderTop: "1px solid rgba(255,255,255,.25)" }}>
+            <div style={{ background: ACCENTS.medication, borderTop: "1px solid rgba(255,255,255,.25)" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px" }}>
                 <Pill size={20} color="#FFFFFF" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -3253,7 +3229,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
               — logging a real test needs a real result form, see
               onTestingLogTest's own comment above. */}
           {isBannerVisible(suppressState(REMINDER_KIND.TESTING, testingDue?.due ? 1 : 0, testingSignature)) && (
-            <div ref={testingBannerCallbackRef} style={{ background: ACCENTS.healthcare, borderTop: "1px solid rgba(255,255,255,.25)" }}>
+            <div style={{ background: ACCENTS.healthcare, borderTop: "1px solid rgba(255,255,255,.25)" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px" }}>
                 <TestTube size={20} color="#FFFFFF" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -3274,7 +3250,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
               action — nothing to confirm ahead of the visit itself, see
               onClinicVisitView's own comment above. */}
           {isBannerVisible(suppressState(REMINDER_KIND.CLINIC_VISIT, clinicVisitDue?.due ? 1 : 0, clinicVisitSignature)) && (
-            <div ref={clinicVisitBannerCallbackRef} style={{ background: ACCENTS.healthcare, borderTop: "1px solid rgba(255,255,255,.25)" }}>
+            <div style={{ background: ACCENTS.healthcare, borderTop: "1px solid rgba(255,255,255,.25)" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px" }}>
                 <Hospital size={20} color="#FFFFFF" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -3297,7 +3273,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
               every other real reminder type. No one-tap "done" action
               — see onVaccinationView's own comment above. */}
           {isBannerVisible(suppressState(REMINDER_KIND.VACCINATION, vaccinationDue?.due ? 1 : 0, vaccinationSignature)) && (
-            <div ref={vaccinationBannerCallbackRef} style={{ background: ACCENTS.healthcare, borderTop: "1px solid rgba(255,255,255,.25)" }}>
+            <div style={{ background: ACCENTS.healthcare, borderTop: "1px solid rgba(255,255,255,.25)" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px" }}>
                 <Syringe size={20} color="#FFFFFF" style={{ flexShrink: 0, marginTop: 1 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -3393,7 +3369,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
           is active, so it's the correct, single place for the
           landmark — no layout change, `<main>`'s own default display
           matches the `<div>` it replaces. */}
-      <main style={{ flex: 1, overflowY: "auto", paddingTop: `calc(env(safe-area-inset-top) + ${dueBannerHeight + refillBannerHeight + refillAwaitingBannerHeight + testingBannerHeight + clinicVisitBannerHeight + vaccinationBannerHeight}px)`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <main style={{ flex: 1, overflowY: "auto", paddingTop: `calc(env(safe-area-inset-top) + ${topBannerTotal}px)`, paddingBottom: "env(safe-area-inset-bottom)" }}>
         {active === "home" ? (
           <HomeScreen demoSession={tourStep?.demoSession === true} onQuickAdd={handleQuickAdd} onOpenSettings={() => setSettingsScreen("settings")} onOpenSearch={() => setShowSearch(true)} onNavigateToRecord={navigateToRecord} onQuickAddWithPrefill={handleQuickAddWithPrefill} onOpenCalendar={openSettingsToCalendar} onOpenGlossary={openSettingsToGlossary} registerModuleBackHandler={registerModuleBackHandler} onLockNow={() => setLocked(true)} onQuickExit={handleQuickExit}
             markClinicCardReturn={markClinicCardReturn} openClinicCardOnMount={clinicCardReturnTab === "home"} onConsumedClinicCardReopen={() => setClinicCardReturnTab(null)} />

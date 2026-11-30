@@ -76,6 +76,14 @@ export function isRefillSnoozed(prefs, medicationId) {
   return new Date() < new Date(until);
 }
 
+// A snoozed refill is deliberately absent from getRefillDueMedications(), so
+// the sync must not cancel the alarm the snooze just scheduled under the same
+// notification id. Without this, tapping "Snooze 3 days" dismissed the banner
+// but immediately deleted its own reminder.
+export function hasActiveRefillSnooze(prefs) {
+  return Object.values(prefs.snoozedRefillUntil || {}).some((until) => until && new Date() < new Date(until));
+}
+
 // CHANGED — real groundwork for encryption at rest (see CLAUDE.md's
 // Known Issues / the Notion Development log for the full plan): every
 // method below is now `async`, `await`ing storage.load()/save() even

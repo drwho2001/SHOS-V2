@@ -22,13 +22,14 @@ import { refillRedactedLine } from "./medicationReminderSync.js";
 import { computeStock, effectiveDoseIntervalHours, formatRemaining } from "./medicationCalculations";
 import { scheduleNotification, cancelNotification, NOTIFICATION_IDS, moduleSmallIconName, REFILL_ACTION_TYPE_ID } from "../storage/notificationService";
 import { NotificationPreferencesRepository } from "../repositories/notificationPreferencesRepository";
-import { MedicationPreferencesRepository, isRefillSnoozed } from "../repositories/medicationPreferencesRepository";
+import { MedicationPreferencesRepository, isRefillSnoozed, hasActiveRefillSnooze } from "../repositories/medicationPreferencesRepository";
 import { ACCENTS } from "./designTokens";
 import { AppPreferencesRepository } from "../repositories/appPreferencesRepository";
 // Pure module, no imports of its own, so this cannot cycle - and a static
 // import matches this file's style rather than medicationReminderSync's
 // dynamic one.
 import { buildRefillSignature, shouldSuppressDeviceNotification, normaliseAcknowledgements } from "./reminderSuppression";
+import { shouldAnnounceDue, markDueAnnounced, clearDueAnnounced } from "./dueNotificationOnce";
 import { sendWidgetUpdate } from "./widgetBridgeUpdate";
 import { getWidgetBridge } from "./widgetBridge";
 
@@ -372,9 +373,15 @@ export async function syncRefillReminder() {
   const needsRefill = await getRefillDueMedications();
 
   if (needsRefill.length === 0) {
-    await cancelNotification(NOTIFICATION_IDS.refillReminder);
+    // A snooze deliberately removes the item from this read while its own
+    // alarm is pending under the same id. Cancelling here would delete that
+    // alarm, so leave it alone until the snooze actually expires.
+    const prefs = await MedicationPreferencesRepository.getPreferences();
+    const snoozed = hasActiveRefillSnooze(prefs);
+    if (!snoozed) await cancelNotification(NOTIFICATION_IDS.refillReminder);
+    clearDueAnnounced("refill");
     await updateRefillWidget();
-    return { scheduled: false };
+    return { scheduled: false, snoozed };
   }
 
   const names = needsRefill.map((m) => m.name).join(", ");
@@ -395,10 +402,20 @@ export async function syncRefillReminder() {
   const acknowledged = normaliseAcknowledgements(
     (await AppPreferencesRepository.getPreferences()).acknowledgedReminders
   );
-  if (shouldSuppressDeviceNotification(buildRefillSignature(needsRefill), acknowledged, appPrefs.reminderSuppressionEnabled !== false)) {
+  const signature = buildRefillSignature(needsRefill);
+  if (shouldSuppressDeviceNotification(signature, acknowledged, appPrefs.reminderSuppressionEnabled !== false)) {
     await cancelNotification(NOTIFICATION_IDS.refillReminder);
+    clearDueAnnounced("refill");
     await updateRefillWidget();
     return { scheduled: false, acknowledged: true };
+  }
+
+  // One OS notification per outstanding refill set per app process. A
+  // delivery re-runs checkDueMeds, which used to re-arm this +3s alarm over
+  // and over while the refill was still outstanding.
+  if (!shouldAnnounceDue("refill", signature)) {
+    await updateRefillWidget();
+    return { scheduled: false, alreadyAnnounced: true };
   }
 
   await scheduleNotification({
@@ -411,6 +428,7 @@ export async function syncRefillReminder() {
     smallIcon: moduleSmallIconName("medication"),
     iconColor: ACCENTS.medication,
   });
+  markDueAnnounced("refill", signature);
   await updateRefillWidget();
   return { scheduled: true, needsRefill };
 }

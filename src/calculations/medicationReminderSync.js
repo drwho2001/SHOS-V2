@@ -34,6 +34,8 @@ import { nowAsStoredDateTime } from "./dateInputHelpers";
 import { sendWidgetUpdate } from "./widgetBridgeUpdate";
 import { getWidgetBridge } from "./widgetBridge";
 import { redactedWidgetLine } from "./widgetPrivacy";
+import { buildMedsSignature, shouldSuppressDeviceNotification, normaliseAcknowledgements } from "./reminderSuppression";
+import { shouldAnnounceDue, markDueAnnounced, clearDueAnnounced } from "./dueNotificationOnce";
 
 
 // ADDED 3 Sep 2026 — exported (was module-private) — real ask: "clear
@@ -116,16 +118,27 @@ export async function syncMedicationReminders() {
   // app quietly deciding a dose doesn't matter, which is exactly the line this
   // project never crosses.
   const { AppPreferencesRepository } = await import("../repositories/appPreferencesRepository");
-  const { buildMedsSignature, shouldSuppressDeviceNotification, normaliseAcknowledgements } = await import("./reminderSuppression");
   const appPrefs = await AppPreferencesRepository.getPreferences();
   const acknowledged = normaliseAcknowledgements(appPrefs.acknowledgedReminders);
   if (shouldSuppressDeviceNotification(buildMedsSignature(due), acknowledged, appPrefs.reminderSuppressionEnabled !== false)) {
     await cancelNotification(NOTIFICATION_IDS.medicationReminder);
+    clearDueAnnounced("meds");
     await updateRefillWidget();
     return { scheduled: false, acknowledged: true };
   }
 
+  // A due instance is announced ONCE per app process. checkDueMeds runs on
+  // mount, on every reminder delivery, on visibility resume and on the 60s
+  // poll; without this guard a delivered reminder re-armed itself at +3s and
+  // the phone (and paired watch) buzzed continuously while the app was open.
+  if (due.length === 0) clearDueAnnounced("meds");
+
   if (due.length > 0) {
+    const signature = buildMedsSignature(due);
+    if (!shouldAnnounceDue("meds", signature)) {
+      await updateRefillWidget();
+      return { scheduled: false, alreadyAnnounced: true };
+    }
     // Already due right now — schedule for a few seconds out (Capacitor
     // needs a future time; "immediately" isn't a valid schedule).
     const names = due.map((m) => m.name).join(", ");
@@ -145,6 +158,7 @@ export async function syncMedicationReminders() {
       // as the documented contract and for any platform that does honour it.
       url: "com.shos.app://medication/take-all",
     });
+    markDueAnnounced("meds", signature);
     await updateRefillWidget();
     return { scheduled: true, due };
   }
