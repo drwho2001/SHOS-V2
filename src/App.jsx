@@ -3086,7 +3086,7 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         // (not "alert" — this persists across a session, not a one-shot
         // announcement) matches this project's own established pattern.
         <div role="region" aria-label="Due reminders" style={{ position: "fixed", top: 0, left: 0, right: 0, paddingTop: "env(safe-area-inset-top)", zIndex: 100, fontFamily: FONT_FAMILY }}>
-        <div style={{ margin: "8px 10px 0", borderRadius: RADIUS.md, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,.2)" }}>
+        <div style={{ margin: "0 10px", borderRadius: RADIUS.md, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,.2)" }}>
           {isBannerVisible(suppressState(REMINDER_KIND.MEDS, dueMeds.length, medsSignature)) && (
             <div ref={dueBannerCallbackRef} style={{ background: ACCENTS.medication }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px" }}>

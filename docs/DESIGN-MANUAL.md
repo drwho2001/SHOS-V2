@@ -293,6 +293,9 @@ The app uses inline styles, so spacing is currently expressed directly. The most
   span when it is derived from data (episode, record). Never a button that
   leads nowhere.
 
+- **Encounter PrEP summary tag:** adequate coverage uses the medication accent; `Missed dose`, `Inadequate/recently started`, and `Not on PrEP` use the destructive accent with explicit wording so the card distinguishes coverage states.
+- The due-reminder stack sits flush beneath the status bar.
+
 ### 10.2.1 Card anatomy (encounters, contacts, medication, healthcare)
 
 Record cards in this app share one anatomy: **title row → byline → grouped chip cloud → summary line**. The settled references are the encounter card (`encounters-card-mockup.html`), the contact card (`contacts-card-mockup.html`), the medication card (`medication-card-mockup.html`), and the healthcare card (`healthcare-card-mockup.html`); all are 393dp dark-mode renderings and must agree with this section. The STI test card (`healthcare-sti-test-card.html`) is the reference grammar for the summary state line, in-card context groups, and card action tiers.

@@ -1289,9 +1289,18 @@ function EncounterCard({ encounter, contacts, T, onClick, selectMode = false, se
                     <span key={i} style={{ padding: "2px 8px", borderRadius: "999px", background: "#5fd9a415", border: "1px solid #5fd9a4", color: T.textPrimary, fontSize: 10, fontWeight: 600, whiteSpace: "nowrap" }}>{name}</span>
                   )
                 ))}
-                {encounter.myPrepCoverage && (
-                  <span style={{ padding: "2px 8px", borderRadius: "999px", background: `${T.medication}15`, border: `1px solid ${T.medication}`, color: T.textPrimary, fontSize: 10, fontWeight: 600, whiteSpace: "nowrap" }}>PrEP</span>
-                )}
+                {encounter.myPrepCoverage && (() => {
+                  const coverage = String(encounter.myPrepCoverage);
+                  const adequate = /^adequate/i.test(coverage);
+                  const label = adequate
+                    ? "PrEP"
+                    : coverage === "Missed dose" ? "PrEP: missed dose"
+                      : coverage === "Not on PrEP" ? "PrEP: not on PrEP"
+                        : "PrEP: inadequate";
+                  return (
+                    <span style={{ padding: "2px 8px", borderRadius: "999px", background: adequate ? `${T.medication}15` : `${ACTION.red}12`, border: `1px solid ${adequate ? T.medication : ACTION.red}`, color: adequate ? T.textPrimary : T.actionRedText, fontSize: 10, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</span>
+                  );
+                })()}
               </div>
             </>
           ) : null}
@@ -2038,7 +2047,7 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, t
         </div>
       </div>
       {encounter.title && encounter.date && (
-        <div style={{ padding: "0 16px", marginTop: -8, marginBottom: 8, fontSize: 12, color: T.textSecondary, textAlign: "center" }}>
+        <div style={{ padding: "0 16px", marginTop: 0, marginBottom: 8, fontSize: 12, color: T.textSecondary, textAlign: "center" }}>
           {formatStoredDate(encounter.date)} · {formatRelativeDate(encounter.date)}
         </div>
       )}
@@ -2126,6 +2135,11 @@ function ActivityDetails({ T, encounterId, onBack, onEdit, onNavigateToRecord, t
             return <ReadRow label="Protection used" value={loaded ? canonicalProtectionNames(names) : names} T={T} />;
           })()}
           <ReadRow label="My PrEP coverage" value={encounter.myPrepCoverage} T={T} />
+          {encounter.myPrepCoverage && (
+            <div style={{ fontSize: 11, color: T.textSecondary, marginTop: -2, marginBottom: 8, lineHeight: 1.4 }}>
+              {tr("encounters.prepCoverageMeaning", "Adequate means at least 4 logged PrEP doses in the 7 days before the encounter. A dose in the prior 24 hours is not required.")}
+            </div>
+          )}
           <ReadRow label="My DoxyPEP status" value={doxyPepDisplay.value} T={T} />
           {/* CHANGED 21 Oct 2026 (t138) - where the answer came from, and
               where the log and an older record disagree. */}
