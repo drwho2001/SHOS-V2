@@ -6,21 +6,14 @@ the audit index lives in `docs/audits.md` with `audit-tracker.json`.
 
 ## Current queue
 
-1. **Release decision: versioning and signing.** Decide the next `versionCode`
-   and the distribution signing plan before a wider beta. Source:
-   `docs/RELEASE-DECISIONS.md` §§1, 3–5. Existing sideloaded users depend on
-   stable signing for in-place updates.
-2. **Finish the device-only release pass.** Use
+1. **Finish the device-only release pass.** Use
    `docs/DEVICE-TEST-CHECKLIST.md` and `docs/DEVICE-TESTING.md`; many checks are
    already recorded in `docs/HISTORY.md` and the archived 18 Nov handover.
-   Reconcile each item against those records before testing.
-3. **Complete the public beta path.** Add a beta install/feedback section to
-   `README.md` and set the repository description, topics, and homepage so a
-   cold internet user can find, download, and understand the APK. Keep the
-   public-alpha rule: demo data and sanitized evidence only.
-4. **Keep the documentation homes clean.** Archived handovers live in
-   `docs/archive/`; current work stays here; shipped reasoning goes to
-   `docs/HISTORY.md`; audit findings go to `docs/audits.md`.
+   Reconcile each item against those records before testing. The alpha/beta
+   signing decision and its deferred private-keystore step are recorded in
+   `docs/RELEASE-DECISIONS.md` §6.
+
+Closed items and their evidence belong in git and `docs/HISTORY.md`, not here.
 
 ## Source map
 
