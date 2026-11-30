@@ -68,7 +68,7 @@ export function DataNetworkScreen({ onClose }) {
           t("dataNetwork.addressLookup", "Address lookup"),
           prefs.addressLookupEnabled,
           toggleAddressLookup,
-          t("dataNetwork.addressLookupDesc", "\u201cUse current location\u201d and address autocomplete (Contacts, My Profile, Clinic Visits, Encounters) send a typed address or your GPS coordinates to OpenStreetMap's free Nominatim service to look up a real address or place name. Off: you can still type an address by hand, just without suggestions or auto-lookup.")
+          t("dataNetwork.addressLookupDesc", "Address lookup is UK-focused. \u201cUse current location\u201d and address autocomplete (Contacts, My Profile, Clinic Visits, Encounters) send a typed address or your GPS coordinates to OpenStreetMap's free Nominatim service; a typed UK postcode may also be checked with the free postcodes.io service. Only the typed address, postcode or your coordinates are sent — no health data. Off: you can still type an address by hand, just without suggestions or auto-lookup.")
         )}
         {row(
           t("dataNetwork.updateCheck", "Check for app updates"),
