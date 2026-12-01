@@ -23,7 +23,7 @@
 import React, { useRef, useEffect } from "react";
 import { FONT_FAMILY, NEUTRAL_DARK as DARK } from "../../calculations/designTokens";
 import { CaretLeftIcon as ChevronLeft, FlaskIcon as Flask } from "@phosphor-icons/react";
-import { NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens";
+import { NEUTRAL, RADIUS, TYPE, ACCENTS } from "../../calculations/designTokens";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { U_U_SOURCES, EVIDENCE_GROUPS } from "./clinicalEvidence";
 import { useTranslation } from "../../i18n/index.js";
@@ -171,7 +171,7 @@ export default function ClinicalEvidenceScreen({ onClose }) {
           style={{
             background: T.surface,
             border: `1px solid ${T.border}`,
-            borderLeft: `3px solid ${T.healthcareBlue}`,
+            borderLeft: `3px solid ${ACCENTS.healthcare}`,
             borderRadius: RADIUS.md,
             padding: 14,
             marginBottom: 14,

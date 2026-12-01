@@ -2952,15 +2952,24 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
     // offsets. Publishing the same measured height as a CSS variable on
     // the single app root lets those headers pin immediately below the
     // banner instead, without threading banner state through every
-    // module. Banner-content height only (no safe-area): sticky headers
-    // pin at this offset and carry the safe-area inset in their own top
-    // padding, with a negative top margin pulling their background to
-    // the true screen edge — so they reach the top when no banner is up
-    // and sit flush below the banner card when one is, with no gap and
-    // no double counted inset. <main> below keeps env+content so Home
-    // (which has no header of its own) still clears the status bar.
+    // module. CHANGED 1 Dec 2026 — real device finding: page text bled
+    // through the fixed strip above the blue card and the gap between the
+    // card's bottom edge and the module banner. The old var held the card
+    // stack's CONTENT height only (no safe-area), while the fixed wrapper
+    // is `paddingTop: env` + that height — so sticky headers pinned one
+    // inset too high and the wrapper's own top strip/gutters were bare.
+    // --shos-top-banner-h now measures the WHOLE fixed strip (env + card
+    // stack), i.e. the card's bottom edge, which is exactly where the
+    // banner must pin; <main> keeps env + content (the same amount) so
+    // Home still clears the status bar. With no banner the var is 0px:
+    // the banner's -env margin + env top padding still reach y=0 under
+    // the notch. The two compound sticky bars (TabStickyHeader, Contacts)
+    // add their own offset via --shos-sticky-subheading-h — 58px while a
+    // card is up, env + 58px when it is not — so the inset is never
+    // counted twice.
     <div style={{ height: "var(--shos-app-height, 100vh)", overflow: "hidden", background: darkMode ? DARK.bg : NEUTRAL.bg, display: "flex", flexDirection: "column",
-      "--shos-top-banner-h": `${topBannerTotal}px`,
+      "--shos-top-banner-h": topBannerTotal > 0 ? `calc(env(safe-area-inset-top) + ${topBannerTotal}px)` : "0px",
+      "--shos-sticky-subheading-h": topBannerTotal > 0 ? "58px" : "calc(env(safe-area-inset-top) + 58px)",
       "--shos-banner-top-margin": topBannerTotal > 0 ? "0px" : "calc(-1 * env(safe-area-inset-top))",
       "--shos-banner-bottom-margin": topBannerTotal > 0 ? "0px" : "env(safe-area-inset-top)",
       "--shos-banner-pad-top": topBannerTotal > 0 ? "8px" : "calc(8px + env(safe-area-inset-top))" }}>
@@ -3061,7 +3070,15 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         // reminder or pending update active at the time. role="region"
         // (not "alert" — this persists across a session, not a one-shot
         // announcement) matches this project's own established pattern.
-        <div role="region" aria-label="Due reminders" style={{ position: "fixed", top: 0, left: 0, right: 0, paddingTop: "env(safe-area-inset-top)", zIndex: 100, fontFamily: FONT_FAMILY }}>
+        // CHANGED 1 Dec 2026 — page text scrolled into view through this
+        // wrapper's transparent status-bar strip and 10px side gutters (it
+        // is `position: fixed` at zIndex 100, above every module banner).
+        // It now paints an opaque app-bg fill behind the cards, from the
+        // true screen edge to the card bottom, BUT only while a card is
+        // actually rendered (topBannerTotal > 0). A suppressed/empty stack
+        // leaves a transparent, zero-height wrapper so the coloured module
+        // banner still reaches y=0 under the notch with no white band.
+        <div role="region" aria-label="Due reminders" style={{ position: "fixed", top: 0, left: 0, right: 0, paddingTop: topBannerTotal > 0 ? "env(safe-area-inset-top)" : 0, background: topBannerTotal > 0 ? (darkMode ? DARK.bg : NEUTRAL.bg) : "transparent", zIndex: 100, fontFamily: FONT_FAMILY }}>
         <div ref={reminderStackCallbackRef} style={{ margin: "0 10px", borderRadius: RADIUS.md, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,.2)" }}>
           {isBannerVisible(suppressState(REMINDER_KIND.MEDS, dueMeds.length, medsSignature)) && (
             <div style={{ background: ACCENTS.medication }}>

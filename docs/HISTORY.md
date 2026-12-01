@@ -9759,3 +9759,42 @@ Java. Device sequence (Full-inactive, Settings-tier Redacted-inactive,
 Redacted-active, Full-active, end session, Off->Full, post-reboot, screen-5
 instance) is owed on the next device pass. The separate finding that page text
 bleeds above the fixed reminder stack when scrolling remains open.
+
+## 1 Dec 2026 - Fixed reminder-strip bleed (OpenCode)
+
+Owner finding 30 Nov (device, old build cc89d83, rechecked against current main):
+with a due-reminder card up, scrolling showed page text through the transparent
+status-bar strip above the blue card and through the gap between the card bottom
+and the module banner. With no reminder the module banner reached y=0 under the
+notch correctly.
+
+Plan -> challenge -> replan -> rechallenge -> owner decision -> build. The first
+challenge returned NOT READY: adding `env` to `--shos-top-banner-h` double-counted
+the inset in `TabStickyHeader` and Contacts' sticky bar, both of which already add
+`env` via `STICKY_SUBHEADING_TOP`. The replan kept the token literal intact (its
+guards and three importers stay green) and added a second root var,
+`--shos-sticky-subheading-h`, that is `58px` while a card is up and `env + 58px`
+when it is not. The rechallenge verdict was READY TO BUILD conditional on three
+items, all included: rewriting the now-false App.jsx banner comment, adding real
+guard coverage for the previously-unguarded Contacts bar plus non-vacuous opaque
+background / conditional paddingTop assertions, and tying the new `58px` to the
+design token so it cannot drift.
+
+Root cause, verified from code: the fixed wrapper's height is its
+`paddingTop: env` plus the measured card stack, while `--shos-top-banner-h` held
+only the card stack, so sticky headers pinned one inset too high and the wrapper's
+own top strip / 10px gutters were bare. Fix: the var now measures the whole strip
+(`calc(env + measured)`) so sticky headers pin flush at the card bottom; `<main>`
+keeps `env + measured`; the wrapper paints an opaque app-bg fill and keeps its
+`paddingTop` only while a card is actually rendered, so a suppressed/empty stack
+is transparent and zero-height and the coloured module banner still reaches y=0.
+No-banner geometry is unchanged (`0px`, -env margin, env top padding).
+
+Also folded in by owner decision: `ClinicalEvidenceScreen.jsx` still read
+`T.healthcareBlue` after the token rename, so its 3px lead-takeaway border never
+rendered; it now uses `ACCENTS.healthcare`, matching sibling settings screens.
+Three unused `STICKY_SUBHEADING_TOP` imports are pre-existing dead code, left
+alone. No private data. Owner approved shipping the visual fix unconfirmed and
+holding the APK reinstall so this and the queued widget/banner/device audits run
+in ONE install (reinstalling clears placed widgets). The device re-check is logged
+as item 4 in `docs/DEVICE-TESTING.md`.

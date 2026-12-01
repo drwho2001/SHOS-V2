@@ -121,7 +121,7 @@ describe("BACKLOG 0b shared module banner", () => {
 
   it("TabStickyHeader takes its offset from the one shared token", () => {
     expect(TABS).toMatch(/import \{ STICKY_SUBHEADING_TOP \} from "\.\.\/calculations\/designTokens"/);
-    expect(TABS).toMatch(/top: `calc\(var\(--shos-top-banner-h, 0px\) \+ \$\{STICKY_SUBHEADING_TOP\}\)`/);
+    expect(TABS).toMatch(/top: `calc\(var\(--shos-top-banner-h, 0px\) \+ var\(--shos-sticky-subheading-h, \$\{STICKY_SUBHEADING_TOP\}\)\)`/);
     expect(TABS).not.toMatch(/\+ 58px/);
     expect(TABS).toMatch(/padding = "10px 16px 4px"/);
   });

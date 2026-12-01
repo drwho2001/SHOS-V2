@@ -13,7 +13,10 @@
 // `children` and are migrated one module at a time.
 //
 // STICKY_SUBHEADING_TOP is imported, not retyped: stickySubheadingGuard
-// walks all of src/ and fails a hardcoded safe-area offset.
+// walks all of src/ and fails a hardcoded safe-area offset. While a due
+// reminder card is up, App.jsx's --shos-sticky-subheading-h drops the
+// inset from the offset (the banner already sits a full strip height
+// down), so the safe-area inset is never counted twice.
 import React from "react";
 import { STICKY_SUBHEADING_TOP } from "../calculations/designTokens";
 
@@ -24,7 +27,7 @@ export function TabStickyHeader({ children, background, ariaLabel, zIndex = 6, p
       aria-label={ariaLabel}
       style={{
         position: "sticky",
-        top: `calc(var(--shos-top-banner-h, 0px) + ${STICKY_SUBHEADING_TOP})`,
+        top: `calc(var(--shos-top-banner-h, 0px) + var(--shos-sticky-subheading-h, ${STICKY_SUBHEADING_TOP}))`,
         zIndex,
         background: background || "transparent",
         padding,

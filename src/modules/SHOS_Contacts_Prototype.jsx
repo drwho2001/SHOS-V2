@@ -3701,7 +3701,7 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
         // CHANGED — real edge-to-edge redesign: Contacts' own banner
         // moved its safe-area inset from `top` into its own top
         // padding, shrinking its net height by 8px, so 70 became 62.
-        <div style={{ position: "sticky", top: `calc(var(--shos-top-banner-h, 0px) + ${STICKY_SUBHEADING_TOP})`, zIndex: 6, background: T.surfaceVariant, border: `1px solid ${T.border}`, padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", rowGap: 8, boxSizing: "border-box", width: "100%", maxWidth: 760, margin: "0 auto" }}>
+        <div style={{ position: "sticky", top: `calc(var(--shos-top-banner-h, 0px) + var(--shos-sticky-subheading-h, ${STICKY_SUBHEADING_TOP}))`, zIndex: 6, background: T.surfaceVariant, border: `1px solid ${T.border}`, padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", rowGap: 8, boxSizing: "border-box", width: "100%", maxWidth: 760, margin: "0 auto" }}>
           <span style={{ fontSize: TYPE.control.fontSize, color: T.textPrimary, fontWeight: 600 }}>{selectedIds.length} selected</span>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             {/* ADDED 1 Sep 2026 — real ask: "option to select all... rather
