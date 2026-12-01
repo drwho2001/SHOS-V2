@@ -9729,3 +9729,33 @@ read the same value.
 Also fixed: a snoozed refill was removed from the due read, so the next sync
 cancelled the very alarm the snooze had just scheduled under the same id. The
 sync now leaves that alarm alone while an active refill snooze exists.
+
+## 1 Dec 2026 - Live Session widget empty state (OpenCode)
+
+Owner finding from the home-screen widget audit: on the last three Home screens,
+one tile rendered with NO TEXT AT ALL. A read-only challenge corrected the first
+diagnosis - those widgets are all on the Full tier, the countdowns are live
+Chronometers, and the Quick Add sizing is a guarded owner decision - so the only
+genuine defect was the Live Session widget's inactive branch hiding every view.
+
+Owner decisions after plan / challenge / replan / rechallenge x2:
+- Redacted + inactive shows the allowlisted "Live session - inactive" line.
+- Full + inactive shows "No active session" on the existing title view.
+- The centred Vaccination heading is left-aligned.
+- Off -> Full restores widget_root VISIBLE in this provider only; the other
+  seven data widgets keep their boot blanking and need a separate batch.
+
+Implementation: tier is evaluated first in LiveSessionWidgetProvider so the
+inactive branch no longer preempts the redacted line. Every branch restates all
+three views (RemoteViews recycling). The supplied redactedText is reused as-is -
+no Java copy of the JS formatter, no new view, no new bridge field, no layout or
+fitter change. Blanketing widget_root GONE at boot still works: only
+WidgetBootReceiver is directBootAware, so no data provider renders while locked.
+A new source guard closes the target-id exemption in widgetRedactedRender.test.js
+that could not see a wrong visibility on the title.
+
+Verification: 62 widget-related tests pass locally; CI build-apk compiles the
+Java. Device sequence (Full-inactive, Settings-tier Redacted-inactive,
+Redacted-active, Full-active, end session, Off->Full, post-reboot, screen-5
+instance) is owed on the next device pass. The separate finding that page text
+bleeds above the fixed reminder stack when scrolling remains open.

@@ -29,13 +29,23 @@ public class LiveSessionWidgetProvider extends ResizingWidgetProvider {
 
     @Override
     protected void render(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.live_session_widget);
+
+        // Owner decision 1 Dec 2026. WidgetBootReceiver and WidgetBridgePlugin hide
+        // widget_root at boot and when a tier is missing or Off, and no provider
+        // restored it, so this widget stayed blank after Off to Full. Restore the
+        // root on EVERY render, before any early return. Only WidgetBootReceiver
+        // is directBootAware, so no data provider renders while the device is
+        // locked and this cannot leak onto the lock screen. The other seven data
+        // widgets still need their own restore; that is a separate batch.
+        views.setViewVisibility(R.id.widget_root, View.VISIBLE);
+
         SharedPreferences prefs = WidgetPrefs.get(context);
         if (prefs == null) {
             appWidgetManager.updateAppWidget(appWidgetId, unavailableViews(context));
             return;
         }
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.live_session_widget);
         Intent intent = new Intent(context, com.shos.app.MainActivity.class);
         intent.setAction(Intent.ACTION_VIEW);
         intent.setData(Uri.parse("com.shos.app://activity"));
@@ -46,17 +56,27 @@ public class LiveSessionWidgetProvider extends ResizingWidgetProvider {
 
         String state = prefs.getString(KEY_STATE, "inactive");
         String redactedText = prefs.getString(KEY_REDACTED_TEXT, "");
-        if (!"active".equals(state)) {
-            views.setViewVisibility(R.id.live_session_title, View.GONE);
-            views.setViewVisibility(R.id.live_session_summary, View.GONE);
-            views.setViewVisibility(R.id.live_session_details, View.GONE);
-        } else if (!redactedText.isEmpty()) {
+        boolean redacted = !redactedText.isEmpty();
+        boolean active = "active".equals(state);
+
+        // Tier first. The old order hid every view whenever the session was
+        // inactive, which also swallowed the Redacted line and left the tile with
+        // no text at all. The supplied redacted line already names the state, so
+        // Redacted plus active and Redacted plus inactive render the same line.
+        if (redacted) {
             views.setTextViewText(R.id.live_session_title, redactedText);
             views.setViewVisibility(R.id.live_session_title, View.VISIBLE);
             views.setViewVisibility(R.id.live_session_summary, View.GONE);
             views.setViewVisibility(R.id.live_session_details, View.GONE);
             appWidgetManager.updateAppWidget(appWidgetId, views);
             return;
+        }
+
+        if (!active) {
+            views.setTextViewText(R.id.live_session_title, "No active session");
+            views.setViewVisibility(R.id.live_session_title, View.VISIBLE);
+            views.setViewVisibility(R.id.live_session_summary, View.GONE);
+            views.setViewVisibility(R.id.live_session_details, View.GONE);
         } else {
             views.setTextViewText(R.id.live_session_title, prefs.getString(KEY_TITLE, "Live session"));
             views.setTextViewText(R.id.live_session_summary,

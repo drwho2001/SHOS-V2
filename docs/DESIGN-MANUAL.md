@@ -298,6 +298,7 @@ The app uses inline styles, so spacing is currently expressed directly. The most
 - Address lookup is UK-first and free: Nominatim runs UK-bounded with a structured postcode/street where one is typed; a typed postcode also falls back to postcodes.io. A final unbounded pass still resolves foreign addresses. The Settings disclosure names both services; true house-level postcode picking would need a licensed provider and was declined.
 - All four module banners paint their accent under the notch via the shared `notchBand` slot and an overflow-visible outer wrapper. The banner title sits 8px below the safe-area inset (not 16px). Medication has no right-only outer padding, so its banner and cards reach the screen edge. Contacts tightens ordinary icon padding and action gap so six controls stay on one row; Quick Exit keeps its 44px safety target. Select moved out of the Contacts banner to the list row beside Filter.
 - Refill snoozes offer 2h, 1 day and 3 days for repeating medications; the native refill action and the PRN snooze default to 3 days. The DoxyPEP dose alert keeps its 30-minute snooze because that window is time-critical.
+- A widget with no active item still says so: the Live Session widget shows "No active session" at Full and the allowlisted "Live session - inactive" line at Redacted. Every branch restates all three views. The Vaccination heading is left-aligned to match the other widget titles.
 
 ### 10.2.1 Card anatomy (encounters, contacts, medication, healthcare)
 
