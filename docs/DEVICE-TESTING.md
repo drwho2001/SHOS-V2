@@ -7,6 +7,11 @@ of us happening to think of them.
 
 It is deliberately short. A long checklist is a checklist nobody reads.
 
+**Keep it in portrait.** Never change the phone's rotation lock when connecting
+over adb (no `accelerometer_rotation` or `wm set-user-rotation` commands). The
+owner often lays the phone down flat but wants portrait tested as the primary
+target — leave the lock exactly as they left it and check portrait.
+
 ## Why some things cannot be checked here
 
 There is no notch, no status bar and no real Android keyboard in the place this
