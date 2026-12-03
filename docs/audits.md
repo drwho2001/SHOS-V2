@@ -83,3 +83,16 @@ time it was written; use `docs/HISTORY.md` and current code for status.
 - Session workflow: attendee list now stores on the Session and per-activity role cards split Top/Bottom for fisting; still needs a manual pass (t201-t204, t207, t208).
 - Live Session widget: manual device test required (t174).
 - Vaccine smoke flow: retired from CI; manual check required (t173).
+
+## Design audit queue (next pass, flagged 3 Dec 2026)
+- **Contacts header icon spacing is uneven.** Live measurement on a 1080px-wide
+  phone (build b5b0464): icon centres Search 573 / Download 644 / Profile 738 /
+  Settings 853 / QuickExit 974 → gaps 71 / 94 / 116 / 121 px. The Search+Download
+  boxes overlap (~41px) while Settings→QuickExit is wide. Cause: `ModuleBanner`'s
+  Search and the Contacts `extras` use `margin:-8` on all sides (24px effective
+  footprint), while Profile/Settings use `margin:"-8px 0"` (40px footprint), and
+  QuickExit has its own 44px target — so per-icon effective widths differ and the
+  flex `gap` cannot even them. Fix at the next design audit: normalise horizontal
+  margins across the five action icons (and re-check `actionsGap` now Select has
+  left the banner) without dropping QuickExit's 44px target. Deferred per owner;
+  `ModuleBanner` is shared, so this belongs in the design-audit pass.
