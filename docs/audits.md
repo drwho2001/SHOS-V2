@@ -183,16 +183,26 @@ after a reboot. 18 SHOS widgets placed before and after.
   No SHOS process was running at the time. Candidate causes: the reboot receiver
   is racing the launcher's restore, or a launcher-driven
   `onAppWidgetOptionsChanged` re-renders from the encrypted store after the
-  blanking pass. Needs a fix or a corrected expectation.
+  blanking pass. **Fixed 3 Dec 2026:** `WidgetPrefs` now carries a `boot_blank`
+  latch, set by `WidgetBootReceiver` at boot (and on Off) and cleared only by a
+  real Full/Redacted bridge update. Every data provider renders the shared
+  "Open SHOS to load" blank state while the latch is set, so launcher re-renders
+  cannot republish stored data. Guarded in `widgetBootBlank.test.js`; device
+  re-verification after the next APK is owed.
 - **A stale custom-scheme launch URL can replay on cold start.** After one
   `com.shos.app://...` URI was delivered, later cold starts and a Quick Add
   widget tap landed on that earlier screen instead of the tapped widget's target
   (Add Contact opened Healthcare → Testing). `App.jsx` calls
   `CapacitorApp.getLaunchUrl()` on every mount; the returned URL appears not to
-  clear. Warm widget taps routed correctly.
+  clear. Warm widget taps routed correctly. **Fixed 3 Dec 2026 after the owner
+  approved:** `App.jsx` now consumes `getLaunchUrl()` once per process via
+  `routeLaunchUrl`, so an old URL cannot be replayed; `appUrlOpen` still fires for
+  every live tap, including repeated taps of the same Quick Add widget. Guarded
+  in `widgetDeepLinkWiring.test.js`; device re-check after the next APK is owed.
 - **Android auto-backup includes all shared preferences.** `AndroidManifest.xml`
   has `allowBackup="true"` and `backup_rules.xml` includes
   `domain="sharedpref" path="."`, which covers the widget's
   `EncryptedSharedPreferences` (Full-tier health data). This conflicts with the
   "no cloud" claim unless the owner has deliberately opted into device backup.
-  Needs an explicit decision, not a silent change.
+  **Owner decision 3 Dec 2026: keep the current backup rules as they are.** No
+  code change.

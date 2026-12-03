@@ -15,6 +15,7 @@ import com.shos.app.widget.TestWidgetProvider;
 import com.shos.app.widget.LiveSessionWidgetProvider;
 import com.shos.app.widget.VaccinationWidgetProvider;
 import com.shos.app.widget.WidgetBootReceiver;
+import com.shos.app.widget.WidgetPrefs;
 
 /**
  * The missing half of the widget feature.
@@ -67,6 +68,13 @@ public class WidgetBridgePlugin extends Plugin {
      */
     private boolean isBlank(PluginCall call) {
         String tier = call.getString("tier");
+        // CHANGED 3 Dec 2026: every real widget update passes through here. Clear
+        // the boot-blank latch only for a valid Full/Redacted tier, so the app's
+        // own push is the one thing that puts data back on the home screen. Off
+        // deliberately leaves the latch set.
+        if (tier != null && !"off".equals(tier)) {
+            WidgetPrefs.setBootBlank(getContext(), false);
+        }
         return tier == null || "off".equals(tier);
     }
 

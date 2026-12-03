@@ -40,6 +40,15 @@ public class LiveSessionWidgetProvider extends ResizingWidgetProvider {
         // widgets still need their own restore; that is a separate batch.
         views.setViewVisibility(R.id.widget_root, View.VISIBLE);
 
+        // Boot-blank latch (3 Dec 2026): a launcher re-render after boot must not
+        // republish Full-tier data from prefs before the app pushes again. This
+        // check sits AFTER the root restore above: the Off-to-Full fix depends on
+        // every render restating that visibility before any early return.
+        if (WidgetPrefs.isBootBlank(context)) {
+            WidgetBootReceiver.blankWidget(context, getClass(), R.layout.live_session_widget);
+            return;
+        }
+
         SharedPreferences prefs = WidgetPrefs.get(context);
         if (prefs == null) {
             appWidgetManager.updateAppWidget(appWidgetId, unavailableViews(context));

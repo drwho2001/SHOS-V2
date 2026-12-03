@@ -50,6 +50,12 @@ private static final String KEY_REDACTED_TEXT = "redacted_text_refill";
     }
     @Override
     protected void render(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+        // Boot-blank latch (3 Dec 2026): a launcher re-render after boot must not
+        // republish Full-tier data from prefs before the app pushes again.
+        if (WidgetPrefs.isBootBlank(context)) {
+            WidgetBootReceiver.blankWidget(context, getClass(), R.layout.refill_widget);
+            return;
+        }
         SharedPreferences prefs = WidgetPrefs.get(context);
         // CHANGED 1 Oct 2026 (t046) - fail closed. WidgetPrefs.get() returns null
         // rather than falling back to a plaintext store; see its own comment for

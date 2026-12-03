@@ -103,6 +103,13 @@ import { HouseIcon as Home, UsersIcon as Users, PulseIcon as Activity, PillIcon 
 // used the closest real equivalents. Both have since been removed
 // again as their last call sites went, so the collision is moot.
 
+// Module-scoped, so it survives an App remount within one process but resets
+// on a genuine cold start. Capacitor's getLaunchUrl() on this device keeps
+// returning the FIRST custom-scheme URL after it has been delivered, so without
+// this one-shot guard every later cold start replays an old widget/shortcut
+// screen (measured 3 Dec 2026).
+let lastHandledLaunchUrl = null;
+
 // Lazy-loaded modules for route-based code splitting
 const ContactsModule = lazy(() => import("./modules/SHOS_Contacts_Prototype"));
 const EncountersModule = lazy(() => import("./modules/SHOS_Encounters_Prototype"));
@@ -2668,14 +2675,27 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         // Handled by ClinicCardWidgetProvider's reveal intent
       }
     };
+    // One-shot wrapper for getLaunchUrl() ONLY. appUrlOpen is allowed to fire
+    // repeatedly for the same URI (tapping the same Quick Add widget twice must
+    // still open the sheet), so it calls routeShortcutUrl directly below.
+    const routeLaunchUrl = (url) => {
+      if (!url || url === lastHandledLaunchUrl) return;
+      lastHandledLaunchUrl = url;
+      routeShortcutUrl(url);
+    };
     let listenerHandle = null;
     let stateListenerHandle = null;
     (async () => {
       try {
         const { App: CapacitorApp } = await import("@capacitor/app");
         const launch = await CapacitorApp.getLaunchUrl();
-        if (launch?.url) routeShortcutUrl(launch.url);
-        listenerHandle = await CapacitorApp.addListener("appUrlOpen", (event) => routeShortcutUrl(event.url));
+        if (launch?.url) routeLaunchUrl(launch.url);
+        listenerHandle = await CapacitorApp.addListener("appUrlOpen", (event) => {
+          // Remember a live intent so a later getLaunchUrl() replay of the
+          // same URL is ignored, but do not suppress repeated taps.
+          if (event?.url) lastHandledLaunchUrl = event.url;
+          routeShortcutUrl(event?.url);
+        });
         // ADDED 23 Oct 2026 (t062) — belt-and-suspenders for the warm path.
         // Capacitor's App plugin delivers onNewIntent as appUrlOpen, but on
         // this device the boot-time listener registered above never fires for
@@ -2692,12 +2712,13 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
         // onNewIntent, so getLaunchUrl() returns the warm-start URL even
         // when appUrlOpen was missed. This is the same mechanism Global
         // Search's navigation relies on, and it costs nothing when there is
-        // no URL (the common case).
+        // no URL (the common case). Since 3 Dec it also goes through the
+        // one-shot wrapper: a URL already handled is never replayed.
         stateListenerHandle = await CapacitorApp.addListener("appStateChange", async (state) => {
           if (!state || !state.isActive) return;
           try {
             const fresh = await CapacitorApp.getLaunchUrl();
-            if (fresh?.url) routeShortcutUrl(fresh.url);
+            if (fresh?.url) routeLaunchUrl(fresh.url);
           } catch { /* not available in this environment */ }
         });
       } catch {

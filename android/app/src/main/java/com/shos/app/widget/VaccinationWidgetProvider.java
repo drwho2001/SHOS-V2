@@ -27,6 +27,12 @@ public class VaccinationWidgetProvider extends ResizingWidgetProvider {
 
     @Override
     protected void render(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+        // Boot-blank latch (3 Dec 2026): a launcher re-render after boot must not
+        // republish Full-tier data from prefs before the app pushes again.
+        if (WidgetPrefs.isBootBlank(context)) {
+            WidgetBootReceiver.blankWidget(context, getClass(), R.layout.vaccination_widget);
+            return;
+        }
         try {
             SharedPreferences prefs = WidgetPrefs.get(context);
             if (prefs == null) {

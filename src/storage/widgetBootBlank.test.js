@@ -199,4 +199,55 @@ it("every data widget with a layout is blanked, not just the first", () => {
     expect(code).toMatch(/class WidgetBootReceiver/);
     expect(receiver).toMatch(/^\s*\/\/.*setEmptyView/m);
   });
+
+  // Added 3 Dec 2026 after a real reboot showed Full-tier data on the home screen
+  // before the app was opened. The one-shot blank is undone by a launcher
+  // re-render, so every data provider now renders blank while a latch is set.
+  const prefs = readFileSync(
+    path.join(ROOT, "android/app/src/main/java/com/shos/app/widget/WidgetPrefs.java"),
+    "utf8",
+  );
+  const bridge = readFileSync(
+    path.join(ROOT, "android/app/src/main/java/com/shos/app/WidgetBridgePlugin.java"),
+    "utf8",
+  );
+  const javaDir = path.join(ROOT, "android/app/src/main/java/com/shos/app/widget");
+  const providerFiles = readdirSync(javaDir).filter(
+    (f) => f.endsWith("WidgetProvider.java") && f !== "ResizingWidgetProvider.java",
+  );
+  const dataFiles = providerFiles.filter((f) => !f.startsWith("QuickAdd"));
+
+  it("the latch lives in WidgetPrefs and is public to the bridge", () => {
+    expect(prefs).toMatch(/KEY_BOOT_BLANK\s*=\s*"boot_blank"/);
+    expect(prefs).toMatch(/public static boolean isBootBlank\(Context context\)/);
+    expect(prefs).toMatch(/public static void setBootBlank\(Context context, boolean blank\)/);
+  });
+
+  it("boot and Off set the latch; only a real tier update clears it", () => {
+    const code = stripLineComments(receiver);
+    const blanks = [...code.matchAll(/setBootBlank\(context, true\)/g)];
+    expect(blanks.length, "both blankAll and blankWidget must latch").toBeGreaterThanOrEqual(2);
+    const isBlank = bridge.slice(bridge.indexOf("private boolean isBlank"));
+    expect(isBlank).toMatch(/setBootBlank\(getContext\(\), false\)/);
+    expect(isBlank, "Off must stay latched").toMatch(/"off"\.equals\(tier\)/);
+  });
+
+  it("all eight data providers honour the latch in render", () => {
+    expect(dataFiles, "the eight data providers are found").toHaveLength(8);
+    for (const file of dataFiles) {
+      const src = readFileSync(path.join(javaDir, file), "utf8");
+      expect(src, `${file}: render checks the latch`).toMatch(
+        /WidgetPrefs\.isBootBlank\(context\)/,
+      );
+      expect(src, `${file}: render blanks through the shared helper`).toMatch(
+        /WidgetBootReceiver\.blankWidget\(context, getClass\(\), R\.layout\.\w+\)/,
+      );
+    }
+    for (const file of providerFiles.filter((f) => f.startsWith("QuickAdd"))) {
+      const src = readFileSync(path.join(javaDir, file), "utf8");
+      expect(src, `${file}: shortcuts carry no data to latch`).not.toMatch(
+        /WidgetPrefs\.isBootBlank/,
+      );
+    }
+  });
 });

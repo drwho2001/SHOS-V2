@@ -83,4 +83,39 @@ describe("the Refills Due widget opens Inventory (t061)", () => {
     }
     expect(providers).toBeTruthy();
   });
+
+  // Found 3 Dec 2026: after one custom-scheme URL was delivered, every later
+  // cold start replayed it, so a Quick Add widget tap opened the old screen.
+  // getLaunchUrl() must be consumed once; live appUrlOpen events may repeat.
+  it("getLaunchUrl is consumed once and live widget taps still repeat", () => {
+    expect(APP, "module-scoped one-shot marker").toMatch(
+      /let lastHandledLaunchUrl = null;/,
+    );
+    const route = APP.slice(
+      APP.indexOf("const routeLaunchUrl = "),
+      APP.indexOf("const routeLaunchUrl = ") + 400,
+    );
+    expect(route, "a handled URL is never replayed").toMatch(
+      /if \(!url \|\| url === lastHandledLaunchUrl\) return;/,
+    );
+    expect(route, "the URL is marked handled").toMatch(
+      /lastHandledLaunchUrl = url;/,
+    );
+    expect(APP, "cold-start launch URL goes through the wrapper").not.toContain(
+      "routeShortcutUrl(launch.url)",
+    );
+    expect(APP, "resume fallback goes through the wrapper").not.toContain(
+      "routeShortcutUrl(fresh.url)",
+    );
+    const calls = APP.match(/routeLaunchUrl\(/g) || [];
+    expect(calls.length, "both getLaunchUrl call sites").toBe(2);
+    const openAt = APP.lastIndexOf('addListener("appUrlOpen"');
+    const open = APP.slice(openAt, openAt + 500);
+    expect(open, "a live intent updates the marker").toMatch(
+      /lastHandledLaunchUrl = event\.url/,
+    );
+    expect(open, "repeated taps are not suppressed").toMatch(
+      /routeShortcutUrl\(event\?\.url\)/,
+    );
+  });
 });

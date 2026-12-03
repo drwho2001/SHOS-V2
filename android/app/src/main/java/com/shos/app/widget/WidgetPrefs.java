@@ -35,11 +35,34 @@ import androidx.security.crypto.MasterKey;
  * retried. Nothing is lost: the file could only have held widget data, and the
  * bridge re-populates it on the next change.
  */
-final class WidgetPrefs {
+public final class WidgetPrefs {
 
     static final String PREFS_NAME = "shos_widget_prefs";
 
+    /**
+     * Latch set by WidgetBootReceiver at boot and cleared only by a real app push.
+     *
+     * WHY A LATCH. Blanking the RemoteViews once at LOCKED_BOOT_COMPLETED is not
+     * enough: the launcher later re-renders every widget (onUpdate /
+     * onAppWidgetOptionsChanged) and each provider builds its views from the
+     * encrypted store, which still contains Full-tier health data. That undid the
+     * blanking silently, well before the owner opened the app. With this latch,
+     * every render stays blank until the bridge writes fresh data, no matter how
+     * many times the launcher asks for a re-render.
+     */
+    static final String KEY_BOOT_BLANK = "boot_blank";
+
     private WidgetPrefs() {
+    }
+
+    public static boolean isBootBlank(Context context) {
+        SharedPreferences prefs = get(context);
+        return prefs != null && prefs.getBoolean(KEY_BOOT_BLANK, false);
+    }
+
+    public static void setBootBlank(Context context, boolean blank) {
+        SharedPreferences prefs = get(context);
+        if (prefs != null) prefs.edit().putBoolean(KEY_BOOT_BLANK, blank).apply();
     }
 
     /**

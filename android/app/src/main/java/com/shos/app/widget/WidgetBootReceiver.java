@@ -83,6 +83,11 @@ public class WidgetBootReceiver extends BroadcastReceiver {
     }
 
     private void blankAll(Context context) {
+        // CHANGED 3 Dec 2026 (device finding). The one-shot blank below was being
+        // undone when the launcher re-rendered each widget from the encrypted
+        // store after boot. The latch makes every provider render blank until a
+        // real app-driven update clears it.
+        WidgetPrefs.setBootBlank(context, true);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         if (manager == null) return;
 
@@ -112,6 +117,9 @@ public class WidgetBootReceiver extends BroadcastReceiver {
      */
     public static void blankWidget(Context context, Class<?> provider, int layoutId) {
         if (context == null) return;
+        // Off is a privacy tier too: keep the latch set so a launcher re-render
+        // cannot restore Full-tier values behind the user's back.
+        WidgetPrefs.setBootBlank(context, true);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         if (manager == null) return;
         blank(manager, new ComponentName(context, provider), layoutId);
