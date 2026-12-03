@@ -2979,17 +2979,24 @@ const [acknowledgedReminders, setAcknowledgedReminders] = useState([]);
     // stack's CONTENT height only (no safe-area), while the fixed wrapper
     // is `paddingTop: env` + that height — so sticky headers pinned one
     // inset too high and the wrapper's own top strip/gutters were bare.
-    // --shos-top-banner-h now measures the WHOLE fixed strip (env + card
-    // stack), i.e. the card's bottom edge, which is exactly where the
-    // banner must pin; <main> keeps env + content (the same amount) so
-    // Home still clears the status bar. With no banner the var is 0px:
-    // the banner's -env margin + env top padding still reach y=0 under
-    // the notch. The two compound sticky bars (TabStickyHeader, Contacts)
-    // add their own offset via --shos-sticky-subheading-h — 58px while a
-    // card is up, env + 58px when it is not — so the inset is never
-    // counted twice.
+    // CHANGED 3 Dec 2026 (browser audit A-1). --shos-top-banner-h is now
+    // ALWAYS 0px. <main> below carries env + topBannerTotal as paddingTop,
+    // which already puts every sticky header's normal position at the card's
+    // bottom edge. Keeping the old banner height in `top` as well moved the
+    // header down twice (measured 76px banner -> header y=152 instead of 76)
+    // and left the page content behind it, covering the Contacts count and
+    // search box at every viewport. The compound sticky bars still use
+    // --shos-sticky-subheading-h (58px while a card is up, env + 58px when
+    // it is not), so they sit below the module header in both states.
     <div style={{ height: "var(--shos-app-height, 100vh)", overflow: "hidden", background: darkMode ? DARK.bg : NEUTRAL.bg, display: "flex", flexDirection: "column",
-      "--shos-top-banner-h": topBannerTotal > 0 ? `calc(env(safe-area-inset-top) + ${topBannerTotal}px)` : "0px",
+      // CHANGED 3 Dec 2026 (browser audit finding A-1). <main> below already
+      // adds env + topBannerTotal as paddingTop, so a sticky header's normal
+      // position is already at the card bottom. Adding the same height again
+      // via `top` double-shifted it (measured: banner 76px -> header y=152
+      // instead of y=76) and the page content was left behind, covering the
+      // Contacts count and search box. The sticky offset is therefore 0 in
+      // both banner states; the compound subheading offset stays 58px.
+      "--shos-top-banner-h": "0px",
       "--shos-sticky-subheading-h": topBannerTotal > 0 ? "58px" : "calc(env(safe-area-inset-top) + 58px)",
       "--shos-banner-top-margin": topBannerTotal > 0 ? "0px" : "calc(-1 * env(safe-area-inset-top))",
       "--shos-banner-bottom-margin": topBannerTotal > 0 ? "0px" : "env(safe-area-inset-top)",

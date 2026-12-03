@@ -47,12 +47,13 @@ describe("sticky module banners give back the safe-area margin", () => {
     expect(src).toMatch(/padding: "var\(--shos-banner-pad-top, calc\(8px \+ env\(safe-area-inset-top\)\)\) 16px 14px"/);
   });
 
-  it("the app root drops the banner inset only while a banner is present", () => {
+  it("sticky headers do not add the banner height twice", () => {
     const src = read("src/App.jsx");
-    // CHANGED 1 Dec 2026: the var now measures the WHOLE fixed strip
-    // (env + card stack), not the card content alone, so sticky headers
-    // pin flush at the card's bottom edge instead of one inset too high.
-    expect(src).toContain('"--shos-top-banner-h": topBannerTotal > 0 ? `calc(env(safe-area-inset-top) + ${topBannerTotal}px)` : "0px"');
+    // CHANGED 3 Dec 2026 (browser audit A-1). <main> already pads by the
+    // banner height, so the sticky offset must stay zero in BOTH states.
+    // The old conditional value double-shifted the header and covered the
+    // module content (count/search) beneath it.
+    expect(src).toContain('"--shos-top-banner-h": "0px"');
     expect(src).toContain('"--shos-sticky-subheading-h": topBannerTotal > 0 ? "58px" : "calc(env(safe-area-inset-top) + 58px)"');
     expect(src).toMatch(/"--shos-banner-top-margin": topBannerTotal > 0 \? "0px" : "calc\(-1 \* env\(safe-area-inset-top\)\)"/);
     expect(src).toMatch(/"--shos-banner-bottom-margin": topBannerTotal > 0 \? "0px" : "env\(safe-area-inset-top\)"/);
