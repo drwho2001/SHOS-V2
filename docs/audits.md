@@ -96,3 +96,54 @@ time it was written; use `docs/HISTORY.md` and current code for status.
   margins across the five action icons (and re-check `actionsGap` now Select has
   left the banner) without dropping QuickExit's 44px target. Deferred per owner;
   `ModuleBanner` is shared, so this belongs in the design-audit pass.
+
+## Widget design audit — 3 Dec 2026
+Baseline: build b5b0464 on a 1080x2400 phone in portrait. Page 4 = owner-resized
+mixed-size layout; pages 5/6 = original picker sizes. Captures at Full (41-43),
+Redacted (35-37) and Off (38-40), private copies under `SHOS-artifacts`. Owner
+decided: fix root causes, "No cycle data" copy, widget respects the menstrual
+tracking toggle, and include the clipping fix in this pass.
+
+**Fixed**
+- Cycle tile's stale "Tracking - Menstrual": it was a phase-derived Redacted line
+  left on screen because `cycleWidgetSync.js` skipped the bridge call with no
+  usable cycle day; the Java Redacted branch also never cleared it. The pusher now
+  always pushes one update; with tracking off or no data it sends day:0 and no
+  phase/date/flow. Full renders "Menstrual Cycle / No cycle data", Redacted
+  "Tracking - no data", Off blanks. Flipping the tracking toggle re-pushes widgets.
+  Guarded by `cycleWidgetEmptyState.test.js`; BACKLOG 119b supersedes the old
+  "working as designed" verdict.
+- Redacted title clipping: `WidgetTextFit` accepted a wrap when the longest word
+  fitted, without counting the lines the full string needed. In a `maxLines=2`
+  title, "Antibiotics - no window" clipped to "Antibiotics - no" and "Clinic card
+  -" lost its value. The fitter now measures a greedy space-only wrap and keeps
+  stepping down until the whole string fits in the declared lines; the decision
+  log reports `WRAPS lines=N`. Guarded in `widgetTextFitMaxLinesGuard.test.js`.
+
+**Checked, no change needed**
+- Truncation guard: 18 `fit()` call sites, both `maxLines` and `maxSp` asserted
+  against each layout (`widgetTextFitMaxLinesGuard.test.js`). CLAUDE.md's stale
+  "19" corrected.
+- Width-based field dropping on narrow tiles is documented design (DoxyPEP and
+  Clinic Card providers), not accidental truncation. The shorter text on the
+  resized page 4 is this, not a render fault.
+- Light/dark variants already exist: light teal in `values/colors.xml`, dark green
+  in `values-night/colors.xml`, AA contrast checked in `widgetPaletteGuard.test.js`.
+  The dark tiles on device mean night resources are active, not that a light
+  variant is missing.
+- Colour-blind friendliness: status is carried by words ("Active", "EXPIRED",
+  "Take within 72h", "DUE", "Overdue", "Soon", "None") alongside colour; no
+  colour-only status found.
+- Spacing / vertical budget and resize bounds are already guarded
+  (`widgetVerticalBudgetGuard.test.js`, `widgetPaletteGuard.test.js`).
+
+**Deferred (owner-agreed, separate passes)**
+- Re-render widgets when the system theme changes mid-session; app-launch sync
+  already re-pushes.
+- The green ring arc stays green in every state; changing it needs separate
+  ProgressBars, not a tint.
+- 9sp legibility floor on ring/countdown fields is an intentional format trade.
+- General spacing pass, including the Contacts header item above.
+- The unused "Tracking - Menstrual" tile: owner is XY male with no menstrual
+  data, so a title-only tile is correct; remove from the home screen if unwanted.
+- Device re-check of all three tiers after the next APK install is still owed.

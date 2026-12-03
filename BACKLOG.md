@@ -2331,6 +2331,11 @@ link.
 - **Expected:** widget should show cycle day, phase, next period date, or recent symptom logs.
 - **Status:** Resolved - verified working as designed; what was seen is the Redacted privacy tier, not an empty widget. Every data widget defaults to Redacted (t160, owner-approved privacy-by-default), and the Redacted rule is exactly one line: category + coarse state, so "Tracking - Menstrual" is the correct Redacted rendering (cycleWidgetSync.js builds it via cycleRedactedLine). The Full tier renders Cycle Day N, the phase, "Next period: <date> (est. in Nd)" and the flow line, per CycleWidgetProvider.render's cycleDay > 0 branch. The opt-in is Settings > Widgets > Menstrual Cycle, whose row the widgetPrivacy guard test now verifies exists for all 8 data widgets (vaccination row added with it).
 
+### 119b. Home screen widgets: Cycle tile showed a stale "Tracking - Menstrual" (supersedes 119)
+- **Source:** Device audit 3 Dec 2026, owner (XY male, does not use menstrual tracking / has no cycle data).
+- **New evidence:** entry 119's "working as designed" verdict was too narrow. On device the tile kept reading "Tracking - Menstrual" at Full and stayed visible at Off while every other data widget blanked. `cycleWidgetSync.js` returned before calling the bridge when there was no usable cycle day, so Java never saw the tier change and the last Redacted line survived. The pusher also never read `menstrualTrackingEnabled`, so demo-seeded cycles could produce "Cycle Day 2 / Menstrual" on a default install with tracking off.
+- **Status:** Fixed 3 Dec 2026, owner-approved (plan -> challenge -> replan -> rechallenge -> popup decision). The pusher now always sends one update; with tracking off or no usable cycle it sends day:0 and no phase/date/flow, so Full reads "Menstrual Cycle / No cycle data", Redacted reads "Tracking - no data", and Off blanks. Toggling menstrual tracking in Healthcare settings re-pushes widgets immediately. `cycleWidgetEmptyState.test.js` guards the shape; the device re-check is still owed after the next APK install.
+
 ### 120. Home screen widgets: DoxyPEP text clipped at widget boundary (design)
 - **Source:** Device audit (14 Nov 2026)
 - **Issue:** DoxyPEP widget bottom text "Unprotected 12" clipped at right edge of widget boundary — hiding full context (e.g., "Unprotected 12 hours ago").

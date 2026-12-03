@@ -129,7 +129,11 @@ views.setViewVisibility(R.id.widget_cycle_flow, android.view.View.GONE);
             views.setViewVisibility(R.id.widget_cycle_phase, android.view.View.VISIBLE);
             views.setViewVisibility(R.id.widget_next_period, android.view.View.VISIBLE);
             views.setTextViewText(R.id.widget_cycle_title, "Menstrual Cycle");
-            views.setTextViewText(R.id.widget_cycle_phase, "Tracking off or no data");
+            // CHANGED 3 Dec 2026 (owner decision, widget design audit). The old
+            // "Tracking off or no data" made the empty tile sound like a fault.
+            // This is truthful whether tracking is off or on with nothing
+            // recorded, and it matches the provider's own no-data default.
+            views.setTextViewText(R.id.widget_cycle_phase, "No cycle data");
             views.setTextViewText(R.id.widget_next_period, "");
             views.setViewVisibility(R.id.widget_cycle_flow, android.view.View.GONE);
         }

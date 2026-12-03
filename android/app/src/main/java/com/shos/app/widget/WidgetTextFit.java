@@ -279,6 +279,7 @@ final class WidgetTextFit {
         float chosen = MIN_SP;
         boolean hitFloor = true;
         boolean wraps = false;
+        int wrappedLines = 0;
         for (float sp = maxSp; sp >= MIN_SP; sp -= 1f) {
             paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics));
             if (paint.measureText(s) <= availablePx) {
@@ -297,11 +298,25 @@ final class WidgetTextFit {
             // needs 7.2sp - so no single-line size could ever have saved it and
             // the floor fallback was correct. Checking the longest WORD rather
             // than the whole string is what tells the two situations apart.
+            //
+            // CHANGED 3 Dec 2026 (owner-approved widget design audit). The
+            // longest-word test alone was not enough: it proved only that a line
+            // break COULD divide the string, not that the resulting wrap FIT the
+            // number of lines the layout allows. "Antibiotics - no window" in a
+            // maxLines=2 title was accepted at a size where it needed three
+            // lines, so the third was clipped with no ellipsis ("Antibiotics -
+            // no"); "Clinic card -" lost its value the same way. Measure the
+            // greedy wrap and keep stepping down until the WHOLE string fits in
+            // maxLines. No new field, layout or fit() call site is involved.
             if (maxLines > 1 && paint.measureText(longestWord(s)) <= availablePx) {
-                chosen = sp;
-                hitFloor = false;
-                wraps = true;
-                break;
+                int lines = wrappedLineCount(s, paint, availablePx);
+                if (lines <= maxLines) {
+                    chosen = sp;
+                    hitFloor = false;
+                    wraps = true;
+                    wrappedLines = lines;
+                    break;
+                }
             }
         }
 
@@ -325,7 +340,7 @@ final class WidgetTextFit {
         android.util.Log.d(TAG, "  -> chose " + chosen + "sp (max " + maxSp + "sp)"
                 + " textPx=" + Math.round(paint.measureText(s))
                 + " availablePx=" + availablePx
-                + (wraps ? " WRAPS" : "")
+                + (wraps ? " WRAPS lines=" + wrappedLines : "")
                 + (hitFloor ? " HITS_FLOOR" : " fits"));
 
         // ALWAYS write the size, not only when it is smaller than the ceiling.
@@ -362,5 +377,37 @@ final class WidgetTextFit {
             if (word.length() > longest.length()) longest = word;
         }
         return longest;
+    }
+
+    /**
+     * How many lines a greedy, space-only wrap of {@code s} needs at this size.
+     *
+     * The layout wraps on spaces only; {@code breakStrategy="simple"} may break
+     * inside a word when the next token does not fit, which is why the caller
+     * first rejects any string whose longest word cannot fit on its own line.
+     * Counting lines here is the missing half of the contract: the longest word
+     * fitting proves a wrap is POSSIBLE, not that the full string fits in the
+     * declared maxLines. Both measurements are of the same rendered size, so
+     * the decision cannot disagree with the text actually written below.
+     */
+    private static int wrappedLineCount(String s, Paint paint, float availablePx) {
+        String trimmed = s.trim();
+        if (trimmed.isEmpty()) return 1;
+        float spacePx = paint.measureText(" ");
+        int lines = 1;
+        float linePx = 0f;
+        for (String word : trimmed.split("\\s+")) {
+            if (word.isEmpty()) continue;
+            float wordPx = paint.measureText(word);
+            if (linePx == 0f) {
+                linePx = wordPx;
+            } else if (linePx + spacePx + wordPx <= availablePx) {
+                linePx += spacePx + wordPx;
+            } else {
+                lines++;
+                linePx = wordPx;
+            }
+        }
+        return lines;
     }
 }

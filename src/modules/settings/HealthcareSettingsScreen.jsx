@@ -11,6 +11,7 @@ import { ACCENTS, NEUTRAL, RADIUS, TYPE } from "../../calculations/designTokens"
 import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react";
 import { useDarkModePreference } from "../../calculations/darkModePreference";
 import { useLoadedState } from "../../calculations/loadedRepositoryState";
+import { syncAllWidgets } from "../../calculations/syncAllWidgets";
 import { AppPreferencesRepository, DEFAULT_APP_PREFERENCES } from "../../repositories/appPreferencesRepository";
 import { HEALTHCARE_TAB_KEYS, HEALTHCARE_VISIBLE_MAX, resolveVisibleTabs } from "../../calculations/healthcareTabs";
 import { useTranslation } from "../../i18n/index.js";
@@ -80,6 +81,11 @@ function MenstrualTrackingToggleCard({ T, onChanged }) {
   const [prefs, setPrefs] = useLoadedState(() => AppPreferencesRepository.getPreferences(), [], DEFAULT_APP_PREFERENCES);
   const toggle = async () => {
     setPrefs(await AppPreferencesRepository.update({ menstrualTrackingEnabled: !prefs.menstrualTrackingEnabled }));
+    // CHANGED 3 Dec 2026 (owner decision): the Cycle widget now gates on this
+    // preference, so flipping it must re-push the widgets immediately rather
+    // than waiting for the next app launch. syncAllWidgets is safe to call here:
+    // it serialises, never throws, and is already the app-launch path.
+    syncAllWidgets();
     onChanged?.();
   };
   return (

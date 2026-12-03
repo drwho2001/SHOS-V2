@@ -340,4 +340,26 @@ describe("WidgetTextFit maxLines agrees with the layout it is fitting", () => {
     expect(src).toMatch(/maxLines\s*>\s*1\s*&&\s*paint\.measureText\(longestWord\(s\)\)/);
     expect(src).toMatch(/private static String longestWord\(String s\)/);
   });
+
+  it("a wrap is accepted only if the whole string fits in maxLines", () => {
+    // The longest word fitting proves a wrap is POSSIBLE, not that the full
+    // string fits in the declared line count. On 3 Dec 2026 that gap clipped
+    // "Antibiotics - no window" to "Antibiotics - no" and "Clinic card -" to a
+    // bare title in a maxLines=2 field, with no ellipsis. The guard cannot see
+    // a Java runtime measurement, so it asserts the two halves of the decision
+    // are both present and wired into each other.
+    const src = readFileSync(join(WIDGET_JAVA, "WidgetTextFit.java"), "utf8");
+    expect(src, "the wrap must be measured, not assumed").toMatch(
+      /private static int wrappedLineCount\(String s, Paint paint, float availablePx\)/,
+    );
+    expect(src, "the measured line count gates acceptance").toMatch(
+      /int lines = wrappedLineCount\(s, paint, availablePx\);/,
+    );
+    expect(src, "acceptance is limited to the declared lines").toMatch(
+      /if \(lines <= maxLines\)/,
+    );
+    expect(src, "the two checks are in the same wrap branch").toMatch(
+      /maxLines\s*>\s*1[\s\S]{0,240}int lines = wrappedLineCount/,
+    );
+  });
 });
