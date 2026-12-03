@@ -152,3 +152,47 @@ tracking toggle, and include the clipping fix in this pass.
   "Tracking - no data" and an unclipped "Clinic card - nothing due"; all three
   tiers restored to Full afterwards with every field back and no blanks.
   Rotation was left untouched (accelerometer_rotation=1, user_rotation=0).
+
+## Device pass — 3 Dec 2026 (remaining items)
+Private screenshots: `SHOS-artifacts/visual-qa/device-pass-3dec`. Phone stayed in
+portrait; `accelerometer_rotation=1`, `user_rotation=0` throughout, including
+after a reboot. 18 SHOS widgets placed before and after.
+
+**Passed**
+- **Resize by hand via adb:** a long press (`input swipe x y x y 1200`) selects a
+  widget and shows resize handles; dragging the right handle narrowed the DoxyPEP
+  tile from 472px to 300px, and dragging back restored it. All fields reflowed —
+  no clipping, no blanks — which exercises `onAppWidgetOptionsChanged`.
+- **UK postcode lookup:** with Address lookup on, typing `SW1A 1AA` in a new
+  contact's Address field resolved to "SW1A 1AA, City of Westminster, Greater
+  London, England, United Kingdom" with OSM attribution. The form was closed
+  without saving.
+- **Widget tap deep-link, warm app:** tapping the DoxyPEP tile opened the
+  Medication dashboard. Tapping another data tile opened the Medication module.
+- **Privacy settings:** no account/server/cloud; Disclosure = Detailed (owner's
+  choice, not the widget tier), Anonymise off, App Lock off, Revert PIN set,
+  Allow screenshots on (owner's deliberate choice). Settings → Data & network
+  confirms the problem-report endpoint is blank and both other outbound paths
+  are disclosed to the user.
+
+**Findings needing owner decision (not fixed here)**
+- **Widgets show Full data after reboot before the app is opened.** After an adb
+  reboot and launcher restore, the tiles were full (medication names, test date,
+  countdown) — contrary to `WidgetBootReceiver`'s stated guarantee that rendered
+  pixels are blanked at `LOCKED_BOOT_COMPLETED` until the next app-driven update.
+  No SHOS process was running at the time. Candidate causes: the reboot receiver
+  is racing the launcher's restore, or a launcher-driven
+  `onAppWidgetOptionsChanged` re-renders from the encrypted store after the
+  blanking pass. Needs a fix or a corrected expectation.
+- **A stale custom-scheme launch URL can replay on cold start.** After one
+  `com.shos.app://...` URI was delivered, later cold starts and a Quick Add
+  widget tap landed on that earlier screen instead of the tapped widget's target
+  (Add Contact opened Healthcare → Testing). `App.jsx` calls
+  `CapacitorApp.getLaunchUrl()` on every mount; the returned URL appears not to
+  clear. Warm widget taps routed correctly.
+- **Android auto-backup includes all shared preferences.** `AndroidManifest.xml`
+  has `allowBackup="true"` and `backup_rules.xml` includes
+  `domain="sharedpref" path="."`, which covers the widget's
+  `EncryptedSharedPreferences` (Full-tier health data). This conflicts with the
+  "no cloud" claim unless the owner has deliberately opted into device backup.
+  Needs an explicit decision, not a silent change.
