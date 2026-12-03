@@ -146,4 +146,9 @@ tracking toggle, and include the clipping fix in this pass.
 - General spacing pass, including the Contacts header item above.
 - The unused "Tracking - Menstrual" tile: owner is XY male with no menstrual
   data, so a title-only tile is correct; remove from the home screen if unwanted.
-- Device re-check of all three tiers after the next APK install is still owed.
+- Device re-check done on build 6786cbd (private screenshots under
+  `SHOS-artifacts/visual-qa/build-6786cbd`): 18 SHOS widgets preserved across the
+  in-place install; Full shows "Menstrual Cycle / No cycle data"; Redacted shows
+  "Tracking - no data" and an unclipped "Clinic card - nothing due"; all three
+  tiers restored to Full afterwards with every field back and no blanks.
+  Rotation was left untouched (accelerometer_rotation=1, user_rotation=0).
