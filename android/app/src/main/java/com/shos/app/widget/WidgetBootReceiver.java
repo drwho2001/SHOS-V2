@@ -53,7 +53,16 @@ public class WidgetBootReceiver extends BroadcastReceiver {
             return;
         }
         try {
+            // Immediate pass catches LOCKED_BOOT_COMPLETED, before the user
+            // unlocks. CHANGED 4 Dec 2026 after a device re-check showed the
+            // Full-tier data back on screen: the launcher re-paints its cached
+            // RemoteViews AFTER the boot broadcast, overwriting this one pass.
+            // Re-blank twice more, after the host has restored its widgets.
+            // BOOT_COMPLETED fires after unlock, when the encrypted store is
+            // readable, so the latch is set on the second and third passes.
             blankAll(context);
+            rescheduleBlank(context, 3000);
+            rescheduleBlank(context, 15000);
         } catch (Exception e) {
             // A widget provider crashing here would take down the boot broadcast
             // for everything else listening. Log and stop; the next normal widget
@@ -77,6 +86,21 @@ public class WidgetBootReceiver extends BroadcastReceiver {
      * BOOT_COMPLETED is retained as the pre-N fallback, where no direct-boot
      * concept exists and it is the only signal there is.
      */
+    /**
+     * Blank again after the launcher has restored its cached widget views.
+     * A plain Handler on the receiver's main looper keeps the process alive
+     * long enough for the delayed passes; nothing user-identifying is carried.
+     */
+    private void rescheduleBlank(Context context, long delayMs) {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                blankAll(context);
+            } catch (Exception e) {
+                Log.w(TAG, "delayed blank failed", e);
+            }
+        }, delayMs);
+    }
+
     private static boolean isBootAction(String action) {
         return Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_BOOT_COMPLETED.equals(action);

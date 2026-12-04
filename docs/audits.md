@@ -187,8 +187,12 @@ after a reboot. 18 SHOS widgets placed before and after.
   latch, set by `WidgetBootReceiver` at boot (and on Off) and cleared only by a
   real Full/Redacted bridge update. Every data provider renders the shared
   "Open SHOS to load" blank state while the latch is set, so launcher re-renders
-  cannot republish stored data. Guarded in `widgetBootBlank.test.js`; device
-  re-verification after the next APK is owed.
+  cannot republish stored data. Guarded in `widgetBootBlank.test.js`.
+  **Device re-check 4 Dec found the latch alone insufficient:** after a real
+  reboot the widgets still showed Full-tier data. The launcher restores its
+  cached RemoteViews after the boot broadcast, overwriting the single blank.
+  `WidgetBootReceiver` now re-blanks at 3s and 15s after each boot broadcast,
+  so the later passes outlast that restore. Device re-verification owed again.
 - **A stale custom-scheme launch URL can replay on cold start.** After one
   `com.shos.app://...` URI was delivered, later cold starts and a Quick Add
   widget tap landed on that earlier screen instead of the tapped widget's target
