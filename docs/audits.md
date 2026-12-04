@@ -198,7 +198,13 @@ after a reboot. 18 SHOS widgets placed before and after.
   reboot the widgets still showed Full-tier data. The launcher restores its
   cached RemoteViews after the boot broadcast, overwriting the single blank.
   `WidgetBootReceiver` now re-blanks at 3s and 15s after each boot broadcast,
-  so the later passes outlast that restore. Device re-verification owed again.
+  so the later passes outlast that restore. **Device re-check 4 Dec, twice, with
+  and without MIUI Autostart enabled: Full-tier data was still visible after
+  reboot with no SHOS process running.** The receiver/latch/delayed-pass
+  approach does not deliver the documented guarantee on this Xiaomi device.
+  **Owner decision 4 Dec: publish with this as a known limitation** rather than
+  attempt a third mechanism before release. Revisit with a provider-side
+  boot-time comparison after release; see notice #759.
 - **A stale custom-scheme launch URL can replay on cold start.** After one
   `com.shos.app://...` URI was delivered, later cold starts and a Quick Add
   widget tap landed on that earlier screen instead of the tapped widget's target
