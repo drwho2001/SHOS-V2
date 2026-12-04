@@ -533,7 +533,6 @@
     "footer": "Local-first. Health records stay on this device; network features are disclosed in Settings.",
     "checkUpdates": "Check for updates",
     "latest": "Latest",
-    "reportCrash": "Report a crash",
     "report": "Report"
   },
   "dataNetwork": {

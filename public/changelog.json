@@ -1,10 +1,11 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-12-04",
   "items": [
-    "Management requests now use a plan and challenge before any build.",
-    "SHOS uses the verified zero-retention free provider with a paid fallback.",
-    "Beta download links now point at the current APK asset.",
-    "Web update metadata can no longer be hidden by the service-worker cache.",
-    "Private data rules added for screenshots, backups, and device artifacts."
+    "Home-screen widgets have privacy tiers: Full, Redacted and Off.",
+    "Widgets stay blank after a reboot until SHOS is opened, then refill automatically.",
+    "The menstrual widget shows an explicit empty state when tracking is off.",
+    "Reminder banners no longer cover module headers or the Contacts search box.",
+    "Contacts header icons are evenly spaced and Select matches the Filter pill.",
+    "Beta download links point at the current APK asset."
   ]
 }

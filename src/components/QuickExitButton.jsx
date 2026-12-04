@@ -36,7 +36,7 @@ export function QuickExitButton({ onQuickExit, color, tourId }) {
       // padding 10 + a 24px glyph = a 44px touch target, the minimum for a
       // control someone may need to hit fast under stress. The negative margin
       // keeps that extra padding from changing the banner's visual height.
-      style={{ cursor: "pointer", padding: 10, margin: "-10px 0" }}
+      style={{ cursor: "pointer", padding: 10, margin: "-10px" }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();

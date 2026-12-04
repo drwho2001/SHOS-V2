@@ -3617,11 +3617,11 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
               </div>
             )}
             {onOpenImportProfile && <Download role="button" tabIndex={0} aria-label="Import profile from file" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, boxSizing: "content-box", marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8}} onClick={onOpenImportProfile} />}
-            {onOpenMyProfile && <User role="button" tabIndex={0} aria-label="Open My Profile" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, margin: "-8px 0" }} onClick={onOpenMyProfile} />}
+            {onOpenMyProfile && <User role="button" tabIndex={0} aria-label="Open My Profile" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); } }} size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, margin: "-8px" }} onClick={onOpenMyProfile} />}
           </>
         }
         settings={
-          onOpenContactsSettings ? <SettingsIcon size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, margin: "-8px 0" }} onClick={onOpenContactsSettings} role="button" tabIndex={0} aria-label="Contacts settings" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenContactsSettings(); } }} title="Contacts settings" /> : null
+          onOpenContactsSettings ? <SettingsIcon size={24} color="#FFFFFF" style={{ cursor: "pointer", padding: 8, margin: "-8px" }} onClick={onOpenContactsSettings} role="button" tabIndex={0} aria-label="Contacts settings" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenContactsSettings(); } }} title="Contacts settings" /> : null
         }
         onQuickExit={onQuickExit}
       />
@@ -3771,7 +3771,7 @@ function ContactsList({ contacts, onOpen, onAdd, T, sortBy, setSortBy, query, se
         </div>
         {/* ADDED 30 Nov 2026 (owner): Select moved here from the banner so
             the title band keeps only icon actions. Same toggle as before. */}
-        <div role="button" tabIndex={0} aria-label={selectMode ? tr("contacts.exitSelectMode", "Exit selection mode") : tr("contacts.enterSelectMode", "Enter selection mode")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ display: "flex", alignItems: "center", padding: "12px 8px", minHeight: 44, borderRadius: radius.full, cursor: "pointer", border: `1px solid ${selectMode ? T.contactsTeal : T.border}`, color: selectMode ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+        <div role="button" tabIndex={0} aria-label={selectMode ? tr("contacts.exitSelectMode", "Exit selection mode") : tr("contacts.enterSelectMode", "Enter selection mode")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMode ? exitSelectMode() : setSelectMode(true); } }} onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)} style={{ display: "flex", alignItems: "center", padding: "4px 8px", borderRadius: radius.full, cursor: "pointer", border: `1px solid ${selectMode ? T.contactsTeal : T.border}`, color: selectMode ? T.contactsTeal : T.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
           {selectMode ? tr("common.done", "Done") : tr("common.select", "Select")}
         </div>
       </div>

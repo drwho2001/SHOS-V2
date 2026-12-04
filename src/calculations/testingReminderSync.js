@@ -68,10 +68,14 @@ export async function getTestingDueState() {
 
 export async function syncTestingReminder() {
   // ADDED — real ask: unified notifications on/off switchboard.
-  if (!(await NotificationPreferencesRepository.getPreferences()).testingReminderEnabled) {
+  const prefs = await NotificationPreferencesRepository.getPreferences();
+  if (!prefs.testingReminderEnabled) {
     await cancelNotification(NOTIFICATION_IDS.testingReminder);
     return { scheduled: false };
   }
+  // Snooze owns the same notification id until its own alarm fires. The next
+  // sync must not cancel or overwrite that alarm.
+  if (isTestingSnoozed(prefs)) return { scheduled: false, snoozed: true };
   // Same "real tests only, not scheduled-but-not-yet-happened ones"
   // filter used elsewhere in this app (e.g. getTestingFrequencyStats).
   const tests = (await TestingRepository.getAll()).filter((t) => isCompletedTestRecord(t) && t.date && new Date(t.date) <= new Date());

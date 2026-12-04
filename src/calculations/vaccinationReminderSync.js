@@ -23,6 +23,7 @@ import { ACCENTS } from "./designTokens";
 import { soonestDueVaccination } from "./vaccinationCalculations";
 import { AppPreferencesRepository } from "../repositories/appPreferencesRepository";
 import { buildVaccinationSignature, shouldSuppressDeviceNotification, normaliseAcknowledgements } from "./reminderSuppression";
+import { shouldAnnounceDue, markDueAnnounced, clearDueAnnounced } from "./dueNotificationOnce";
 
 // nextDue is a plain "YYYY-MM-DD" calendar date (a <input type="date">
 // value — see SHOS_Vaccinations_Prototype.jsx's own isOverdue(), which
@@ -69,14 +70,20 @@ export async function getVaccinationDueState() {
 }
 
 export async function syncVaccinationReminders() {
-  if (!(await NotificationPreferencesRepository.getPreferences()).vaccinationReminderEnabled) {
+  const prefs = await NotificationPreferencesRepository.getPreferences();
+  if (!prefs.vaccinationReminderEnabled) {
     await cancelNotification(NOTIFICATION_IDS.vaccinationReminder);
+    clearDueAnnounced("vaccination");
     return { scheduled: false };
   }
+  // A snooze owns the same notification id until its own alarm fires. The
+  // next 60s sync must not cancel or overwrite it (refill already does this).
+  if (isVaccinationSnoozed(prefs)) return { scheduled: false, snoozed: true };
 
   const soonest = soonestDueVaccination(await VaccinationRepository.getAll());
   if (!soonest) {
     await cancelNotification(NOTIFICATION_IDS.vaccinationReminder);
+    clearDueAnnounced("vaccination");
     return { scheduled: false };
   }
 
@@ -112,16 +119,25 @@ export async function syncVaccinationReminders() {
   const acknowledged = normaliseAcknowledgements(
     (await AppPreferencesRepository.getPreferences()).acknowledgedReminders
   );
+  const signature = buildVaccinationSignature({
+    due: dueDate <= new Date(),
+    vaccination: soonest.vaccination,
+    dueDate,
+  });
   if (shouldSuppressDeviceNotification(
-    buildVaccinationSignature({
-      due: dueDate <= new Date(),
-      vaccination: soonest.vaccination,
-      dueDate,
-    }),
+    signature,
     acknowledged, appPrefs.reminderSuppressionEnabled !== false
   )) {
     await cancelNotification(NOTIFICATION_IDS.vaccinationReminder);
+    clearDueAnnounced("vaccination");
     return { scheduled: false, acknowledged: true };
+  }
+
+  // Overdue vaccinations schedule at now+3s on every 60s poll, mount and
+  // delivery. Without this guard the phone buzzed continuously while the
+  // dose was still outstanding — the same bug meds and refill already fixed.
+  if (!shouldAnnounceDue("vaccination", signature)) {
+    return { scheduled: false, alreadyAnnounced: true };
   }
 
   await scheduleNotification({
@@ -134,6 +150,7 @@ export async function syncVaccinationReminders() {
     smallIcon: moduleSmallIconName("healthcare"),
     iconColor: ACCENTS.healthcare,
   });
+  markDueAnnounced("vaccination", signature);
   return { scheduled: true, dueDate };
 }
 

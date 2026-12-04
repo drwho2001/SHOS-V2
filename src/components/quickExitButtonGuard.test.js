@@ -35,7 +35,10 @@ describe("standardised Quick Exit control", () => {
   it("owns one consistent treatment: size, weight, 44px target, a11y, translated label", () => {
     expect(COMPONENT).toMatch(/size=\{24\}/);
     expect(COMPONENT).toMatch(/weight="bold"/);
-    expect(COMPONENT).toMatch(/padding: 10, margin: "-10px 0"/); // 24 + 2*10 = 44px
+    // 3 Dec owner fix: negative margin on ALL sides, not just vertical, so
+    // the visual footprint matches the other four header icons while the
+    // 24 + 2*10 = 44px touch target is unchanged.
+    expect(COMPONENT).toMatch(/padding: 10, margin: "-10px"/);
     expect(COMPONENT).toMatch(/role="button"/);
     expect(COMPONENT).toMatch(/tabIndex=\{0\}/);
     expect(COMPONENT).toMatch(/aria-label=\{label\}/);

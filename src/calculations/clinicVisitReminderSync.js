@@ -91,6 +91,9 @@ async function syncOneSlot({ visit, enabled, hoursBefore, notificationId, label 
 
 export async function syncClinicVisitReminders() {
   const prefs = await NotificationPreferencesRepository.getPreferences();
+  // Both slots own their notification ids until the snooze alarm fires; a
+  // later sync must not cancel or overwrite them.
+  if (isClinicVisitSnoozed(prefs)) return { scheduled: false, snoozed: true };
   const visit = await getSoonestBookedVisit();
 
   // ADDED 29 Sep 2026 (Phase 3 / A3) - device-silence, previously wired only for

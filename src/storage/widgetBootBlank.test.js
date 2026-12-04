@@ -229,8 +229,11 @@ it("every data widget with a layout is blanked, not just the first", () => {
     expect(blanks.length, "both blankAll and blankWidget must latch").toBeGreaterThanOrEqual(2);
     // Measured 4 Dec: one boot-time blank was overwritten when the launcher
     // restored its cached RemoteViews. The receiver re-blanks after a delay.
-    expect(code, "the launcher restore is outlasted").toMatch(
-      /rescheduleBlank\(context,\s*\d+\)/,
+    expect(code, "the 3s pass survives the early restore").toMatch(
+      /rescheduleBlank\(context,\s*3000\)/,
+    );
+    expect(code, "the 15s pass survives a late restore").toMatch(
+      /rescheduleBlank\(context,\s*15000\)/,
     );
     expect(receiver).toMatch(/private void rescheduleBlank\(Context context, long delayMs\)/);
     const isBlank = bridge.slice(bridge.indexOf("private boolean isBlank"));

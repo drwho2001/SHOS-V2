@@ -428,7 +428,7 @@ useEffect(() => {
           <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: 10 }}>
             How much your notifications say without you opening the app. Home-screen widgets are NOT covered by this setting — each widget has its own privacy tier in Settings → Widgets, because one level for all of them would be cruder than the choice they actually need. This is separate from Anonymise mode below, which is a temporary way of hiding things from someone holding your phone right now.
           </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} role="radiogroup" aria-label={t("privacy.lockScreenDetail", "Lock screen and home screen detail")}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} role="radiogroup" aria-label={t("privacy.lockScreenDetail", "Lock screen and notification detail")}>
             {DISCLOSURE_LEVELS.map((level) => {
               const active = pendingDisclosureLevel === level.id;
               return (

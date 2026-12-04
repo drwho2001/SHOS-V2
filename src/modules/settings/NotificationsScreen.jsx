@@ -293,7 +293,7 @@ function NotificationPermissionBanner({ darkMode }) {
               phrasing — see this component's own header comment. */}
           <div style={{ fontSize: 11, color: darkMode ? DARK.textSecondary : NEUTRAL.textSecondary, marginBottom: 8 }}>
             {isNative
-              ? <>Tap Send, then close the app (not just switch away — swipe it away or force-close it) before the {Math.round(TEST_NOTIFICATION_DELAY_MS / 1000)}s is up. If it still shows up, real reminders will too.</>
+              ? <>Tap Send, then close the app (not just switch away — swipe it away or force-close it) before the {Math.round(TEST_NOTIFICATION_DELAY_MS / 1000)}s is up. This test deliberately ignores quiet hours and pauses so it always arrives; real reminders still respect both.</>
               : <>Tap Send, then switch to another tab or app (or lock your screen) before the {Math.round(TEST_NOTIFICATION_DELAY_MS / 1000)}s is up — it should still appear. Fully closing the tab/app will stop it, which is the real web limitation noted above.</>}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -542,7 +542,7 @@ export function NotificationsScreen({ onClose }) {
             notificationService.js's own scheduleNotification() before
             any real reminder fires, regardless of type. */}
         <NotificationToggleRow darkMode={darkMode} label={t("notifications.allNotifications", "All notifications")} enabled={notifPrefs.masterEnabled} onToggle={toggleMaster}
-          description="Turns every reminder type below on or off at once. Each toggle keeps its own setting for when this is back on." />
+          description="Turns every reminder type below on or off at once. Each toggle keeps its own setting for when this is back on. All reminders are on by default." />
 
         {/* ADDED 3 Sep 2026 — real ask: "pause all reminders" vacation
             mode — a dated, self-expiring pause, distinct from the

@@ -142,6 +142,44 @@ describe("BACKLOG 0b shared module banner", () => {
     // safety control: Quick Exit stays a 44px target on every screen.
     const quickExit = read("src/components/QuickExitButton.jsx");
     expect(quickExit).toMatch(/size=\{24\}/);
-    expect(quickExit).toMatch(/padding: 10, margin: "-10px 0"/);
+    // 3 Dec owner fix: the horizontal margin is negative on ALL sides so its
+    // visual footprint matches the other four header icons (24px) while the
+    // 44px touch target is unchanged. "-10px 0" left a 44px footprint and
+    // made the gaps uneven.
+    expect(quickExit).toMatch(/padding: 10, margin: "-10px"/);
+  });
+
+  it("Contacts header icons share one visual footprint", () => {
+    // Owner flagged 3 Dec: measured centre gaps were 71/94/116/121px because
+    // Search and Download used negative margins on all sides while Profile,
+    // Settings and Quick Exit only negated the vertical ones. All five now
+    // use all-side negative margins: 24px visual footprint, 40/44px hit area.
+    const banner = read("src/components/ModuleBanner.jsx");
+    const contacts = read("src/modules/SHOS_Contacts_Prototype.jsx");
+    expect(banner, "banner Search uses all-side negative margins").toMatch(
+      /marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8/,
+    );
+    expect(contacts, "Download uses all-side negative margins").toMatch(
+      /marginTop: -8, marginRight: -8, marginBottom: -8, marginLeft: -8/,
+    );
+    const negativeMarginIcons = contacts.match(/margin: "-8px"/g) || [];
+    expect(negativeMarginIcons.length, "Profile and Settings both changed").toBe(2);
+    expect(contacts, "no vertical-only margin remains on the header icons").not.toMatch(
+      /margin: "-8px 0"/,
+    );
+  });
+
+  it("Select matches the compact Filter pill beside it", () => {
+    const contacts = read("src/modules/SHOS_Contacts_Prototype.jsx");
+    const filterAt = contacts.indexOf("Filter{activeFilterCount");
+    const selectAt = contacts.indexOf("selectMode ? tr(\"common.done\"");
+    expect(filterAt, "Filter pill found").toBeGreaterThan(-1);
+    expect(selectAt, "Select control found").toBeGreaterThan(filterAt);
+    const row = contacts.slice(filterAt - 900, selectAt + 200);
+    const pills = row.match(/padding: "4px 8px"/g) || [];
+    expect(pills.length, "both controls use the same compact padding").toBeGreaterThanOrEqual(2);
+    expect(row.slice(row.indexOf("selectMode ? tr(\"common.done\"") - 600)).not.toMatch(
+      /minHeight: 44/,
+    );
   });
 });

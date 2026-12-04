@@ -94,8 +94,12 @@ time it was written; use `docs/HISTORY.md` and current code for status.
   QuickExit has its own 44px target — so per-icon effective widths differ and the
   flex `gap` cannot even them. Fix at the next design audit: normalise horizontal
   margins across the five action icons (and re-check `actionsGap` now Select has
-  left the banner) without dropping QuickExit's 44px target. Deferred per owner;
-  `ModuleBanner` is shared, so this belongs in the design-audit pass.
+  left the banner) without dropping QuickExit's 44px target. **Fixed 4 Dec 2026
+  (owner-approved):** Profile and Settings now use `margin:"-8px"` and QuickExit
+  `margin:"-10px"` on all sides, giving all five icons a 24px visual footprint
+  while keeping the 44px touch target. The Select control was also resized from
+  a 44px-tall button to the same compact pill as Filter. Guarded in
+  `moduleBannerGuard.test.js`.
 
 ## Widget design audit — 3 Dec 2026
 Baseline: build b5b0464 on a 1080x2400 phone in portrait. Page 4 = owner-resized
@@ -185,9 +189,11 @@ after a reboot. 18 SHOS widgets placed before and after.
   `onAppWidgetOptionsChanged` re-renders from the encrypted store after the
   blanking pass. **Fixed 3 Dec 2026:** `WidgetPrefs` now carries a `boot_blank`
   latch, set by `WidgetBootReceiver` at boot (and on Off) and cleared only by a
-  real Full/Redacted bridge update. Every data provider renders the shared
-  "Open SHOS to load" blank state while the latch is set, so launcher re-renders
-  cannot republish stored data. Guarded in `widgetBootBlank.test.js`.
+  real Full/Redacted bridge update. Every data provider renders its own layout
+  with `widget_root` set to `GONE` while the latch is set, so launcher re-renders
+  cannot republish stored data. The shared "Open SHOS to load" text belongs to
+  the separate `prefs == null` fail-closed path, not to the latch. Guarded in
+  `widgetBootBlank.test.js`.
   **Device re-check 4 Dec found the latch alone insufficient:** after a real
   reboot the widgets still showed Full-tier data. The launcher restores its
   cached RemoteViews after the boot broadcast, overwriting the single blank.
@@ -210,3 +216,22 @@ after a reboot. 18 SHOS widgets placed before and after.
   "no cloud" claim unless the owner has deliberately opted into device backup.
   **Owner decision 3 Dec 2026: keep the current backup rules as they are.** No
   code change.
+
+## Pre-publish static audit — 4 Dec 2026
+
+Two high notification bugs, owner-approved for this release:
+- Overdue vaccination reminders had no `shouldAnnounceDue` guard, so the 60s
+  poll re-armed a `now+3s` notification continuously. `vaccinationReminderSync.js`
+  now uses the same once-per-process signature guard as meds and refill.
+- Testing, clinic-visit and vaccination snoozes were overwritten by the next
+  sync, because only the banner's due-state read honoured them. Each sync now
+  returns early while its snooze alarm owns the notification id. Guarded in
+  `notificationSnoozeAndOnceGuard.test.js`.
+
+Deferred until after release (owner agreed): pause "resumes on its own" copy
+and re-arming, test-notification master-switch wording, safety-check-in bypass
+wording, Contacts duplicate O(n²) scan, Testing `isRecentTest` O(n² log n) sort,
+Encounters linear attendee-name lookup, day-boundary clock samples, dynamic
+a11y, TalkBack, long-list thresholds, real OS notification timing, FHIR import
+round-trip, date edges (31st/DST). Private evidence:
+`SHOS-artifacts/browser-audit-3dec/`.
